@@ -402,3 +402,31 @@ def test_month_view_opens_a_day(page):
     page.click("#month >> text=Dentist")
     assert page.is_visible("#cal")
     assert page.locator("#cal .ev").count() == 1
+
+
+def test_theme_changes_at_once_and_is_kept(page):
+    page.click("#set")
+    page.click("#themes [data-theme=mint]")
+    assert page.evaluate("document.body.dataset.tone") == "light"
+    page.click("#da .main")
+    page.reload()
+    assert page.evaluate("document.body.dataset.theme") == "mint"
+
+
+def test_sub_goal_fills_from_a_habit(page):
+    page.click(".nav [data-go=goals]")
+    page.click("#medit")
+    page.click("#map [data-k=a1]")
+    page.fill("#db [name=t]", "Read twice")
+    page.select_option("#db [name=h]", label="By itself, from the habit Read")
+    page.fill("#db [name=n]", "2")
+    page.select_option("#db [name=w]", "0")
+    page.click("#da .main")
+    page.click("#msave")
+    assert page.evaluate("part(S.goals[1].s[3])") == 0
+    page.evaluate("W(TODAY).h = { 5: true }; W(TODAY - 1).h = { 5: true }; all()")
+    page.reload()
+    assert page.evaluate("[fin(S.goals[1].s[3]), fill(S.goals[1].s[3].l).t]") == [True, "2 of 2"]
+    page.click(".nav [data-go=goals]")
+    page.click("#map [data-k=s1_3]")
+    assert "fills by itself from Read" in page.inner_text("#toast")

@@ -1,8 +1,26 @@
 /* ---------- goals and grades ---------- */
 const PAL = ['#9df0d0', '#8fd0ff', '#c5a8ff', '#ffb3c7', '#ffcf7a', '#ff9f85', '#a9e27b', '#f0a5f5'];
+/* a sub goal can fill by itself from a habit: l = { h: habit id, n: times, w: weeks or 0 for a total, from: day } */
+function fill({ h, n, w, from }) {
+  const hab = [...S.habits, ...S.oldh].find((x) => x.id == h);
+  let v = 0;
+  if (hab && w)
+    for (let k = wkOf(from); k <= wkOf(TODAY); k++) {
+      let c = 0;
+      for (let d = k * 7; d < k * 7 + 7 && d <= TODAY; d++) c += done(hab, d);
+      v += c >= n;
+    }
+  else if (hab) for (let d = from; d <= TODAY; d++) v += done(hab, d);
+  const top = w || n;
+  return {
+    p: Math.min(1, v / top),
+    t: `${Math.min(v, top)} of ${top}${w ? (w == 1 ? ' week' : ' weeks') : ''}`,
+    hab,
+  };
+}
 const has = (s) => !!(s.s && s.s.length),
-  fin = (s) => (has(s) ? s.s.every((x) => x.d) : !!s.d),
-  part = (s) => (has(s) ? s.s.filter((x) => x.d).length / s.s.length : +!!s.d),
+  fin = (s) => (has(s) ? s.s.every((x) => x.d) : s.l ? fill(s.l).p == 1 : !!s.d),
+  part = (s) => (has(s) ? s.s.filter((x) => x.d).length / s.s.length : s.l ? fill(s.l).p : +!!s.d),
   nfin = (l) => l.filter(fin).length;
 let em = false,
   before = '',
@@ -80,7 +98,7 @@ function layout() {
         s,
         j,
         t: cut(s.t, 30),
-        m: has(s) ? s.s.filter((x) => x.d).length + ' of ' + s.s.length : '',
+        m: has(s) ? s.s.filter((x) => x.d).length + ' of ' + s.s.length : s.l ? fill(s.l).t : '',
       })),
       ...(em ? [{ plus: 1, t: 'Add' }] : []),
     ].map((p) => ({ ...p, w: wide(p.t) + (p.plus ? 48 : 34) + (p.m ? wide(p.m) * 0.86 + 12 : 0) }));
@@ -119,6 +137,7 @@ function layout() {
 let pop = null;
 let inn = null;
 function drawMap() {
+  $('#mlink').hidden = !(em && inn && !has(inn));
   if (inn) {
     const g = S.goals.find((g) => g.s.includes(inn));
     if (g) return drawIn(g, inn);
@@ -159,17 +178,17 @@ function drawMap() {
       see(q.x, q.y, q.w, 36);
       l += `<path d="M${x} ${y}Q${o.sd ? x + o.sd * 92 : q.x} ${o.sd ? q.y : tall ? y + 62 : y - 58} ${q.x} ${q.y}" fill="none" stroke="${col}" stroke-width="${on ? 3 : 1.6}" opacity="${on ? 0.8 : 0.35}" ${q.plus ? 'stroke-dasharray="3 6"' : ''}/>`;
       n += q.plus
-        ? `<g class="n" data-k="${k}" tabindex="0" role="button" aria-label="Add a sub goal to ${esc(g.t)}"><rect class="hit" x="${q.x - q.w / 2}" y="${q.y - 17}" width="${q.w}" height="34" rx="17" fill="#0d1428" stroke="${col}" stroke-dasharray="4 5" stroke-opacity=".8"/><path d="M${q.x - q.w / 2 + 14} ${q.y}h10m-5 -5v10" stroke="${col}" stroke-width="2.2"/><text x="${q.x + 9}" y="${q.y + 1}" font-size="14" style="fill:${col}">Add</text></g>`
-        : `<g class="n ${pop == k ? 'pop' : ''}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(q.s.t)}${on ? ', complete' : q.m ? ', ' + q.m + ' done' : ', not done'}"><title>${esc(q.s.t)}</title><rect class="hit ${on ? 'lit2' : ''}" x="${q.x - q.w / 2}" y="${q.y - 17}" width="${q.w}" height="34" rx="17" fill="${on ? col : '#1b2442'}" stroke="${col}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="1.5" style="--g:${col}"/>${pp ? `<rect x="${q.x - q.w / 2 + 3}" y="${q.y - 14}" width="${Math.max(28, (q.w - 6) * pp)}" height="28" rx="14" fill="${col}" opacity=".28" pointer-events="none"/>` : ''}<text x="${q.m ? q.x - q.w / 2 + 17 : q.x}" y="${q.y + 1}" font-size="14" style="${q.m ? 'text-anchor:start;' : ''}${on ? 'fill:#0a1024;font-weight:700' : ''}">${esc(q.t)}</text>${q.m ? `<text x="${q.x + q.w / 2 - 14}" y="${q.y + 1}" font-size="12" style="text-anchor:end;fill:${on ? '#0a1024' : col}">${q.m}</text>` : ''}</g>`;
+        ? `<g class="n" data-k="${k}" tabindex="0" role="button" aria-label="Add a sub goal to ${esc(g.t)}"><rect class="hit" x="${q.x - q.w / 2}" y="${q.y - 17}" width="${q.w}" height="34" rx="17" fill="var(--node)" stroke="${col}" stroke-dasharray="4 5" stroke-opacity=".8"/><path d="M${q.x - q.w / 2 + 14} ${q.y}h10m-5 -5v10" stroke="${col}" stroke-width="2.2"/><text x="${q.x + 9}" y="${q.y + 1}" font-size="14" style="fill:var(--mapt, ${col})">Add</text></g>`
+        : `<g class="n ${pop == k ? 'pop' : ''}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(q.s.t)}${on ? ', complete' : q.m ? ', ' + q.m + ' done' : ', not done'}"><title>${esc(q.s.t)}</title><rect class="hit ${on ? 'lit2' : ''}" x="${q.x - q.w / 2}" y="${q.y - 17}" width="${q.w}" height="34" rx="17" fill="${on ? col : 'var(--node)'}" stroke="${col}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="1.5" style="--g:${col}"/>${pp ? `<rect x="${q.x - q.w / 2 + 3}" y="${q.y - 14}" width="${Math.max(28, (q.w - 6) * pp)}" height="28" rx="14" fill="${col}" opacity=".28" pointer-events="none"/>` : ''}<text x="${q.m ? q.x - q.w / 2 + 17 : q.x}" y="${q.y + 1}" font-size="14" style="${q.m ? 'text-anchor:start;' : ''}${on ? 'fill:#0a1024;font-weight:700' : ''}">${esc(q.t)}</text>${q.m ? `<text x="${q.x + q.w / 2 - 14}" y="${q.y + 1}" font-size="12" style="text-anchor:end;fill:${on ? '#0a1024' : `var(--mapt, ${col})`}">${q.m}</text>` : ''}</g>`;
     }
-    n += `<g class="n" data-k="o${o.i}" tabindex="0" role="button" aria-label="${esc(g.t)}, ${p} percent. ${em ? 'Change it' : g.s.length ? 'Open or close' : 'Tap to complete'}"><circle class="hit ${full ? 'lit2' : ''}" cx="${x}" cy="${y}" r="60" fill="${full ? col : '#141c34'}" style="--g:${col}"/><circle cx="${x}" cy="${y}" r="52" fill="none" stroke="${full ? '#0a102433' : 'var(--track)'}" stroke-width="6"/>${p && !full ? `<circle cx="${x}" cy="${y}" r="52" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * p) / 100} ${C}" transform="rotate(-90 ${x} ${y})"/>` : ''}${t.map((w, j) => `<text x="${x}" y="${y + (j - (t.length - 1) / 2) * 18 - (g.s.length || full ? 6 : 0)}" font-size="14.5" style="font-weight:600${full ? ';fill:#0a1024' : ''}">${esc(w)}</text>`).join('')}${g.s.length || full ? `<text x="${x}" y="${y + t.length * 9 + 9}" font-size="12" style="fill:${full ? '#0a1024' : col}">${full ? 'Complete' : nfin(g.s) + ' of ' + g.s.length}</text>` : ''}</g>
-  ${em ? `<g class="n" data-k="e${o.i}" tabindex="0" role="button" aria-label="Edit ${esc(g.t)}"><circle class="hit" cx="${x + 43}" cy="${y + 43}" r="15" fill="#26304f" stroke="${col}" stroke-opacity=".6"/><path d="M${x + 37} ${y + 49}l1.500 -5 8 -8 3.500 3.500 -8 8z" fill="none" stroke="${col}" stroke-width="1.700" stroke-linejoin="round"/></g>` : ''}`;
+    n += `<g class="n" data-k="o${o.i}" tabindex="0" role="button" aria-label="${esc(g.t)}, ${p} percent. ${em ? 'Change it' : g.s.length ? 'Open or close' : 'Tap to complete'}"><circle class="hit ${full ? 'lit2' : ''}" cx="${x}" cy="${y}" r="60" fill="${full ? col : 'var(--node2)'}" style="--g:${col}"/><circle cx="${x}" cy="${y}" r="52" fill="none" stroke="${full ? '#0a102433' : 'var(--track)'}" stroke-width="6"/>${p && !full ? `<circle cx="${x}" cy="${y}" r="52" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * p) / 100} ${C}" transform="rotate(-90 ${x} ${y})"/>` : ''}${t.map((w, j) => `<text x="${x}" y="${y + (j - (t.length - 1) / 2) * 18 - (g.s.length || full ? 6 : 0)}" font-size="14.5" style="font-weight:600${full ? ';fill:#0a1024' : ''}">${esc(w)}</text>`).join('')}${g.s.length || full ? `<text x="${x}" y="${y + t.length * 9 + 9}" font-size="12" style="fill:${full ? '#0a1024' : `var(--mapt, ${col})`}">${full ? 'Complete' : nfin(g.s) + ' of ' + g.s.length}</text>` : ''}</g>
+  ${em ? `<g class="n" data-k="e${o.i}" tabindex="0" role="button" aria-label="Edit ${esc(g.t)}"><circle class="hit" cx="${x + 43}" cy="${y + 43}" r="15" fill="var(--node2)" stroke="${col}" stroke-opacity=".6"/><path d="M${x + 37} ${y + 49}l1.500 -5 8 -8 3.500 3.500 -8 8z" fill="none" stroke="${col}" stroke-width="1.700" stroke-linejoin="round"/></g>` : ''}`;
   }
   const nm = wrap(S.mapn || 'My goals 2027', 10);
   if (em)
-    l += `<path d="M0 ${tall && G.length ? G.at(-1).y : 0}V${add}" stroke="#ffffff55" stroke-width="2" stroke-dasharray="4 7"/>`;
+    l += `<path d="M0 ${tall && G.length ? G.at(-1).y : 0}V${add}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 7"/>`;
   if (em)
-    n += `<g class="n" data-k="t" tabindex="0" role="button" aria-label="Rename the map"><circle class="hit" cx="52" cy="52" r="15" fill="#26304f" stroke="#ffffff80"/><path d="M46 58l1.5 -5 8 -8 3.5 3.5 -8 8z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></g><g class="n" data-k="new" tabindex="0" role="button" aria-label="Add a new goal"><circle class="hit" cy="${add}" r="46" fill="#0d1428" stroke="#ffffff80" stroke-width="2" stroke-dasharray="6 7"/><path d="M-10 ${add - 10}h20m-10 -10v20" stroke="#fff" stroke-width="3"/><text y="${add + 20}" font-size="13">New goal</text></g>`;
+    n += `<g class="n" data-k="t" tabindex="0" role="button" aria-label="Rename the map"><circle class="hit" cx="52" cy="52" r="15" fill="var(--node2)" stroke="var(--soft)"/><path d="M46 58l1.5 -5 8 -8 3.5 3.5 -8 8z" fill="none" stroke="var(--ink)" stroke-width="1.7" stroke-linejoin="round"/></g><g class="n" data-k="new" tabindex="0" role="button" aria-label="Add a new goal"><circle class="hit" cy="${add}" r="46" fill="var(--node)" stroke="var(--soft)" stroke-width="2" stroke-dasharray="6 7"/><path d="M-10 ${add - 10}h20m-10 -10v20" stroke="var(--ink)" stroke-width="3"/><text y="${add + 20}" font-size="13">New goal</text></g>`;
   const M = $('#map'),
     W = b - a,
     H = d - c;
@@ -251,14 +270,14 @@ function drawIn(g, q) {
     my = Math.max(my, Math.abs(y) + 85);
     a += `<path d="M0 0L${x} ${y}" stroke="${col}" stroke-width="${c && c.d ? 3.5 : 2}" ${c ? '' : 'stroke-dasharray="4 7"'} opacity="${c && c.d ? 0.8 : 0.32}"/>`;
     if (!c) {
-      n += `<g class="n" data-k="+" tabindex="0" role="button" aria-label="Add steps inside ${esc(q.t)}"><circle class="hit" cx="${x}" cy="${y}" r="46" fill="#0d1428" stroke="${col}" stroke-width="2" stroke-dasharray="6 7"/><path d="M${x - 9} ${y - 9}h18m-9 -9v18" stroke="${col}" stroke-width="3"/><text x="${x}" y="${y + 20}" font-size="13">Add steps</text></g>`;
+      n += `<g class="n" data-k="+" tabindex="0" role="button" aria-label="Add steps inside ${esc(q.t)}"><circle class="hit" cx="${x}" cy="${y}" r="46" fill="var(--node)" stroke="${col}" stroke-width="2" stroke-dasharray="6 7"/><path d="M${x - 9} ${y - 9}h18m-9 -9v18" stroke="${col}" stroke-width="3"/><text x="${x}" y="${y + 20}" font-size="13">Add steps</text></g>`;
       return;
     }
     const t = wrap(c.t, 13),
       gd = c.u && S.grades.find((x) => x.u == c.u),
       mk = gd && gd.m !== '' && +gd.w > 0 ? (+gd.w >= 100 ? +gd.m + '' : +gd.m + ' so far') : '',
       lift = c.d || mk ? 7 : 0;
-    n += `<g class="n ${pop == 'u' + i ? 'pop' : ''}" data-k="u${i}" tabindex="0" role="checkbox" aria-checked="${!!c.d}" aria-label="${esc(c.t)}"><title>${esc(c.t)}</title><circle class="hit ${c.d ? 'lit2' : ''}" cx="${x}" cy="${y}" r="54" fill="${c.d ? col : '#1b2442'}" stroke="${col}" stroke-opacity="${c.d ? 1 : 0.5}" stroke-width="2" style="--g:${col}"/>${t.map((w, j) => `<text x="${x}" y="${y + (j - (t.length - 1) / 2) * 17 - lift}" font-size="13.5" style="font-weight:600${c.d ? ';fill:#0a1024' : ''}">${esc(w)}</text>`).join('')}${c.d ? `<path d="M${x - 8} ${y + t.length * 8.5 + 9}l6 6 11 -12" fill="none" stroke="#0a1024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ${mk ? `transform="translate(-14 0)"` : ''}/>` : ''}${mk ? `<text x="${c.d ? x + 13 : x}" y="${y + t.length * 8.5 + 11}" font-size="13" style="font-weight:700;fill:${c.d ? '#0a1024' : col}">${mk}</text>` : ''}</g>`;
+    n += `<g class="n ${pop == 'u' + i ? 'pop' : ''}" data-k="u${i}" tabindex="0" role="checkbox" aria-checked="${!!c.d}" aria-label="${esc(c.t)}"><title>${esc(c.t)}</title><circle class="hit ${c.d ? 'lit2' : ''}" cx="${x}" cy="${y}" r="54" fill="${c.d ? col : 'var(--node)'}" stroke="${col}" stroke-opacity="${c.d ? 1 : 0.5}" stroke-width="2" style="--g:${col}"/>${t.map((w, j) => `<text x="${x}" y="${y + (j - (t.length - 1) / 2) * 17 - lift}" font-size="13.5" style="font-weight:600${c.d ? ';fill:#0a1024' : ''}">${esc(w)}</text>`).join('')}${c.d ? `<path d="M${x - 8} ${y + t.length * 8.5 + 9}l6 6 11 -12" fill="none" stroke="#0a1024" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" ${mk ? `transform="translate(-14 0)"` : ''}/>` : ''}${mk ? `<text x="${c.d ? x + 13 : x}" y="${y + t.length * 8.5 + 11}" font-size="13" style="font-weight:700;fill:${c.d ? '#0a1024' : `var(--mapt, ${col})`}">${mk}</text>` : ''}</g>`;
   });
   const t = wrap(q.t, 14),
     M = $('#map');
@@ -267,8 +286,8 @@ function drawIn(g, q) {
   M.style.aspectRatio = mx * 2 + '/' + (top + my);
   put(
     '#map',
-    `${a}<circle class="${on ? 'lit2' : ''}" r="94" fill="${on ? col : '#141c34'}" style="--g:${col}"/><circle r="84" fill="none" stroke="${on ? '#0a102433' : 'var(--track)'}" stroke-width="8"/>${p && !on ? `<circle r="84" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90)"/>` : ''}${t.map((w, j) => `<text y="${(j - (t.length - 1) / 2) * 23 - 10}" font-size="19" style="font-weight:700${on ? ';fill:#0a1024' : ''}">${esc(w)}</text>`).join('')}<text y="${t.length * 11.5 + 10}" font-size="14" style="fill:${on ? '#0a1024' : col}">${on ? 'Complete' : l.length ? l.filter((x) => x.d).length + ' of ' + l.length : em ? 'No steps yet' : 'Not done yet'}</text>
- ${em ? `<g class="n" data-k="p" tabindex="0" role="button" aria-label="Edit ${esc(q.t)}"><circle class="hit" cx="68" cy="68" r="17" fill="#26304f" stroke="${col}" stroke-opacity=".7"/><path d="M61 75l1.5 -5.5 9 -9 4 4 -9 9z" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></g>` : ''}${n}`,
+    `${a}<circle class="${on ? 'lit2' : ''}" r="94" fill="${on ? col : 'var(--node2)'}" style="--g:${col}"/><circle r="84" fill="none" stroke="${on ? '#0a102433' : 'var(--track)'}" stroke-width="8"/>${p && !on ? `<circle r="84" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90)"/>` : ''}${t.map((w, j) => `<text y="${(j - (t.length - 1) / 2) * 23 - 10}" font-size="19" style="font-weight:700${on ? ';fill:#0a1024' : ''}">${esc(w)}</text>`).join('')}<text y="${t.length * 11.5 + 10}" font-size="14" style="fill:${on ? '#0a1024' : `var(--mapt, ${col})`}">${on ? 'Complete' : l.length ? l.filter((x) => x.d).length + ' of ' + l.length : q.l ? fill(q.l).t : em ? 'No steps yet' : 'Not done yet'}</text>
+ ${em ? `<g class="n" data-k="p" tabindex="0" role="button" aria-label="Edit ${esc(q.t)}"><circle class="hit" cx="68" cy="68" r="17" fill="var(--node2)" stroke="${col}" stroke-opacity=".7"/><path d="M61 75l1.5 -5.5 9 -9 4 4 -9 9z" fill="none" stroke="${col}" stroke-width="1.8" stroke-linejoin="round"/></g>` : ''}${n}`,
   );
 }
 function swing(v) {
@@ -502,16 +521,85 @@ function addSteps(g, q) {
     'Add them',
   );
 }
-const addSub = (g) =>
+const linkFields = (l) => [
+  {
+    k: 'h',
+    l: 'How does it fill up?',
+    type: 'select',
+    v: l ? l.h : '',
+    o: [['', 'I tick it myself'], ...S.habits.map((h) => [h.id, `By itself, from the habit ${h.n}`])],
+  },
+  {
+    pair: [
+      { k: 'n', l: 'How many times', type: 'number', v: l ? l.n : 3, a: 'min="1" max="999"' },
+      {
+        k: 'w',
+        l: 'Counted',
+        type: 'select',
+        v: l ? l.w : 4,
+        o: [
+          [0, 'In total'],
+          [1, 'Every week, for 1 week'],
+          [4, 'Every week, for 4 weeks'],
+          [8, 'Every week, for 8 weeks'],
+          [12, 'Every week, for 12 weeks'],
+        ],
+      },
+    ],
+  },
+];
+/* the times only matter once a habit is chosen */
+const linkShow = () => {
+  const h = $('#db [name=h]'),
+    p = $('#db .pair'),
+    f = () => (p.hidden = h.value === '');
+  h.onchange = f;
+  f();
+};
+function setLink(q, v) {
+  if (v.h === '') {
+    if (q.l) q.d = fin(q);
+    delete q.l;
+    return;
+  }
+  const n = Math.max(1, Math.round(+v.n) || 1),
+    w = +v.w;
+  if (w && n > 7) return 'A week has 7 days. Choose 7 or fewer, or count in total.';
+  q.l = { h: +v.h, n, w, from: q.l && q.l.h == +v.h ? q.l.from : wkOf(TODAY) * 7 };
+}
+$('#mlink').onclick = () => {
+  const q = inn;
+  ask(
+    'Link to a habit',
+    [
+      {
+        html: `<p class="soft" style="margin-bottom:12px">${esc(q.t)} can count a habit for you, from this week on.</p>`,
+      },
+      ...linkFields(q.l),
+    ],
+    (v) => {
+      const er = setLink(q, v);
+      if (er) return er;
+      save();
+      drawGoals();
+    },
+  );
+  linkShow();
+};
+const addSub = (g) => {
   ask(
     'New sub goal',
     [
       { html: `<p class="soft" style="margin-bottom:12px">For ${esc(g.t)}</p>` },
       { k: 't', l: 'What is the next thing to reach?', v: '', a: 'maxlength="60"' },
+      ...linkFields(),
     ],
     (v) => {
       if (!v.t) return 'Type the sub goal first.';
-      g.s.push({ t: v.t, d: false });
+      const q = { t: v.t, d: false },
+        er = setLink(q, v);
+      if (er) return er;
+      g.s.push(q);
       delete g.d;
       save();
       drawGoals();
@@ -519,6 +607,8 @@ const addSub = (g) =>
     [],
     'Add it',
   );
+  linkShow();
+};
 let tt = null;
 function say(t) {
   toast(t, () => {});
@@ -642,7 +732,11 @@ const mapAct = (k) => {
     }
   } else {
     const q = g.s[+k.split('_')[1]];
-    em || has(q) ? enter(q) : flip(q, g, k);
+    if (em || has(q)) enter(q);
+    else if (q.l) {
+      const f = fill(q.l);
+      say(`${q.t} fills by itself from ${f.hab ? f.hab.n : 'a habit'}: ${f.t}.`);
+    } else flip(q, g, k);
   }
 };
 $('#map').onclick = (e) => {
@@ -774,7 +868,7 @@ const need = () => {
               ? '. A pass is out of reach'
               : `. ${f(p)} to pass`);
     r.children[4].textContent = o;
-    r.children[4].style.color = w >= 100 && g.m !== '' ? (m >= S.pass ? 'var(--gold)' : '#ffb3a8') : '';
+    r.children[4].style.color = w >= 100 && g.m !== '' ? (m >= S.pass ? 'var(--gold)' : 'var(--bad)') : '';
   });
   const d = S.grades.filter((g) => g.m !== '' && +g.w >= 100);
   $('#gavg').textContent = d.length

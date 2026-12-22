@@ -6,6 +6,7 @@ function settings() {
     [
       { k: 'name', l: 'Your name', v: S.name, a: 'required maxlength="24"' },
       { k: 'city', l: 'City for the weather', v: S.city?.n || '', a: 'maxlength="40"' },
+      { html: themePicker() },
       {
         k: 'sr',
         l: 'Show the Roads screen',
@@ -58,6 +59,7 @@ function settings() {
             return;
           }
           S = fresh();
+          wear();
           all();
           $('#dlg').close();
         },
@@ -92,6 +94,7 @@ $('#imp').onchange = async (e) => {
     const o = JSON.parse(await f.text());
     if (!valid(o)) throw 0;
     S = load(o);
+    wear(S.theme);
     all();
     $('#dlg').close();
   } catch {

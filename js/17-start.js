@@ -80,6 +80,7 @@ function all() {
   drawOverview();
   drawTitles();
 }
+wear(S.theme);
 art();
 all();
 drawGrades();

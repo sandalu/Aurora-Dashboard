@@ -164,7 +164,12 @@ function load(o) {
       t: g.t,
       s: (g.s || []).map((x) => {
         const k = flat(x.s);
-        return { t: x.t, d: !!x.d, ...(k.length ? { s: k } : {}) };
+        return {
+          t: x.t,
+          d: !!x.d,
+          ...(k.length ? { s: k } : {}),
+          ...(x.l && x.l.n > 0 ? { l: x.l } : {}),
+        };
       }),
       ...(g.col != null ? { col: g.col } : {}),
       ...(g.c ? { c: 1 } : {}),

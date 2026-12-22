@@ -63,9 +63,9 @@ function paintHero(t) {
   x.putImageData(im, 0, 0);
 }
 const RIB = [
-  [0.3, [60, 205, 170], 0.9, 0],
-  [0.52, [70, 130, 225], 1.15, 2.4],
-  [0.74, [150, 95, 225], 0.75, 4.6],
+  [0.3, 0.9, 0],
+  [0.52, 1.15, 2.4],
+  [0.74, 0.75, 4.6],
 ];
 function paintPage(t) {
   const c = $('#bg'),
@@ -77,21 +77,19 @@ function paintPage(t) {
     st = 0.2 + glow * 0.2;
   for (let k = 0; k < w; k++) {
     const u = k / w,
-      q = RIB.map(([b, , f, o]) => [
+      q = RIB.map(([b, f, o]) => [
         b + 0.1 * Math.sin(u * 4.2 * f + t * 0.16 + o) + 0.05 * Math.sin(u * 9.5 * f - t * 0.23 + o * 2),
         0.62 + 0.38 * Math.sin(u * 5.5 * f + t * 0.2 + o * 1.7),
       ]);
     for (let y = 0; y < hh; y++) {
       const v = y / hh;
-      let R = 7,
-        G = 11,
-        B = 24;
+      let [R, G, B] = theme.base;
       for (let i = 0; i < 3; i++) {
         const z = v - q[i][0],
           a = st * q[i][1] * (z < 0 ? Math.exp(z * 5.2) : Math.exp(-z * 11));
-        R += RIB[i][1][0] * a;
-        G += RIB[i][1][1] * a;
-        B += RIB[i][1][2] * a;
+        R += theme.rib[i][0] * a;
+        G += theme.rib[i][1] * a;
+        B += theme.rib[i][2] * a;
       }
       const p = (y * w + k) * 4;
       d[p] = R;

@@ -22,6 +22,10 @@ Some details I care about:
 
 * Type `lecture every mon 9am to 11am` and it lands in the calendar for 12 weeks.
 * If a shift runs long, the app updates your pay and offers to move whatever it now overlaps.
+* Type `$12 lunch` and it becomes an expense in the right category.
+* A goal like *Gym 3 times a week* can fill by itself from your habits.
+* Six colour themes, dark and light.
+* A finished to do turns into sparks. Prefer it calm? Turn all motion off in Settings.
 * Hide any card you do not use, and the others fill the gap.
 * Deleted something by mistake? There is an Undo.
 * On a phone, the week shows one day at a time and the goal tree grows downwards.
@@ -32,7 +36,13 @@ Some details I care about:
 | --- | --- |
 | ![Week](docs/week.png) | ![Goals](docs/goals.png) |
 
-![Roads](docs/roads.png)
+| Overview | Money |
+| --- | --- |
+| ![Overview](docs/overview.png) | ![Money](docs/money.png) |
+
+| Roads | The same app in the Mint theme |
+| --- | --- |
+| ![Roads](docs/roads.png) | ![Mint](docs/mint.png) |
 
 ## Run it
 
@@ -50,6 +60,7 @@ Plain HTML, CSS and JavaScript, with no framework and no dependencies at runtime
 
 * **SVG** draws the goal tree, which makes room for itself as it grows.
 * **Canvas** draws the northern lights at a small size and stretches them, so the animation stays light.
+* **Web Animations** move the cards, numbers and the opening, with no animation library.
 * **localStorage** keeps the data, with backup and restore as a JSON file.
 * **[Open-Meteo](https://open-meteo.com/)** provides the weather.
 
