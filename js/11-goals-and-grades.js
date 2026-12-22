@@ -33,6 +33,7 @@ function wrap(t, max) {
 }
 /* first goal sits on top, the rest fill the right and left sides, and every branch gets the room it needs */
 function layout() {
+  const tall = phone();
   const G = S.goals.map((g, i) => ({
       g,
       i,
@@ -64,8 +65,15 @@ function layout() {
     o.sd = 0;
     o.y = Math.min(-215, hi + 60);
   }
+  let next = 165,
+    from = 0;
   for (const o of G) {
     o.k = [];
+    if (tall) {
+      Object.assign(o, { x: 0, sd: 0, y: next, from });
+      from = next;
+      next += 150;
+    }
     if (!o.n) continue;
     const it = [
       ...o.g.s.map((s, j) => ({
@@ -86,7 +94,7 @@ function layout() {
       const rows = [[]];
       let w = 0;
       for (const p of it) {
-        if (w + p.w > 760 && rows.at(-1).length) {
+        if (w + p.w > (tall ? 330 : 760) && rows.at(-1).length) {
           rows.push([]);
           w = 0;
         }
@@ -97,13 +105,15 @@ function layout() {
         let x = -(r.reduce((a, p) => a + p.w + 16, 0) - 16) / 2;
         for (const p of r) {
           p.x = x + p.w / 2;
-          p.y = o.y - 100 - (rows.length - 1 - ri) * 46;
+          p.y = tall ? o.y + 92 + ri * 44 : o.y - 100 - (rows.length - 1 - ri) * 46;
           x += p.w + 16;
           o.k.push(p);
         }
       });
+      if (tall) next = o.y + 92 + rows.length * 44 + 66;
     }
   }
+  if (tall) return { G, add: next - 10 };
   return { G, add: Math.max(215, Math.min(lo - 20, lo - 60) > 215 ? lo - 20 : 215) };
 }
 let pop = null;
@@ -123,10 +133,11 @@ function drawMap() {
   const { G, add } = layout();
   let l = '',
     n = '',
-    a = -540,
-    b = 540,
-    c = -150,
-    d = em ? add + 70 : 150;
+    tall = phone(),
+    a = tall ? -182 : -540,
+    b = -a,
+    c = tall ? -90 : -150,
+    d = em ? add + 70 : tall ? 90 : 150;
   const see = (x, y, w, h) => {
     a = Math.min(a, x - w / 2 - 24);
     b = Math.max(b, x + w / 2 + 24);
@@ -140,13 +151,13 @@ function drawMap() {
       full = p == 100,
       t = wrap(g.t, 13);
     see(x, y, 130, 130);
-    l += `<path d="M0 0L${x} ${y}" stroke="${col}" stroke-width="${p ? 3.5 : 2}" ${p ? '' : 'stroke-dasharray="5 7"'} opacity="${p ? 0.75 : 0.5}"/>`;
+    l += `<path d="M0 ${o.from || 0}L${x} ${y}" stroke="${col}" stroke-width="${p ? 3.5 : 2}" ${p ? '' : 'stroke-dasharray="5 7"'} opacity="${p ? 0.75 : 0.5}"/>`;
     for (const q of o.k) {
       const on = q.s && fin(q.s),
         pp = q.s && !on ? part(q.s) : 0,
         k = q.plus ? `a${o.i}` : `s${o.i}_${q.j}`;
       see(q.x, q.y, q.w, 36);
-      l += `<path d="M${x} ${y}Q${o.sd ? x + o.sd * 92 : q.x} ${o.sd ? q.y : y - 58} ${q.x} ${q.y}" fill="none" stroke="${col}" stroke-width="${on ? 3 : 1.6}" opacity="${on ? 0.8 : 0.35}" ${q.plus ? 'stroke-dasharray="3 6"' : ''}/>`;
+      l += `<path d="M${x} ${y}Q${o.sd ? x + o.sd * 92 : q.x} ${o.sd ? q.y : tall ? y + 62 : y - 58} ${q.x} ${q.y}" fill="none" stroke="${col}" stroke-width="${on ? 3 : 1.6}" opacity="${on ? 0.8 : 0.35}" ${q.plus ? 'stroke-dasharray="3 6"' : ''}/>`;
       n += q.plus
         ? `<g class="n" data-k="${k}" tabindex="0" role="button" aria-label="Add a sub goal to ${esc(g.t)}"><rect class="hit" x="${q.x - q.w / 2}" y="${q.y - 17}" width="${q.w}" height="34" rx="17" fill="#0d1428" stroke="${col}" stroke-dasharray="4 5" stroke-opacity=".8"/><path d="M${q.x - q.w / 2 + 14} ${q.y}h10m-5 -5v10" stroke="${col}" stroke-width="2.2"/><text x="${q.x + 9}" y="${q.y + 1}" font-size="14" style="fill:${col}">Add</text></g>`
         : `<g class="n ${pop == k ? 'pop' : ''}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(q.s.t)}${on ? ', complete' : q.m ? ', ' + q.m + ' done' : ', not done'}"><title>${esc(q.s.t)}</title><rect class="hit ${on ? 'lit2' : ''}" x="${q.x - q.w / 2}" y="${q.y - 17}" width="${q.w}" height="34" rx="17" fill="${on ? col : '#1b2442'}" stroke="${col}" stroke-opacity="${on ? 1 : 0.45}" stroke-width="1.5" style="--g:${col}"/>${pp ? `<rect x="${q.x - q.w / 2 + 3}" y="${q.y - 14}" width="${Math.max(28, (q.w - 6) * pp)}" height="28" rx="14" fill="${col}" opacity=".28" pointer-events="none"/>` : ''}<text x="${q.m ? q.x - q.w / 2 + 17 : q.x}" y="${q.y + 1}" font-size="14" style="${q.m ? 'text-anchor:start;' : ''}${on ? 'fill:#0a1024;font-weight:700' : ''}">${esc(q.t)}</text>${q.m ? `<text x="${q.x + q.w / 2 - 14}" y="${q.y + 1}" font-size="12" style="text-anchor:end;fill:${on ? '#0a1024' : col}">${q.m}</text>` : ''}</g>`;
@@ -155,7 +166,8 @@ function drawMap() {
   ${em ? `<g class="n" data-k="e${o.i}" tabindex="0" role="button" aria-label="Edit ${esc(g.t)}"><circle class="hit" cx="${x + 43}" cy="${y + 43}" r="15" fill="#26304f" stroke="${col}" stroke-opacity=".6"/><path d="M${x + 37} ${y + 49}l1.500 -5 8 -8 3.500 3.500 -8 8z" fill="none" stroke="${col}" stroke-width="1.700" stroke-linejoin="round"/></g>` : ''}`;
   }
   const nm = wrap(S.mapn || 'My goals 2027', 10);
-  if (em) l += `<path d="M0 0V${add}" stroke="#ffffff55" stroke-width="2" stroke-dasharray="4 7"/>`;
+  if (em)
+    l += `<path d="M0 ${tall && G.length ? G.at(-1).y : 0}V${add}" stroke="#ffffff55" stroke-width="2" stroke-dasharray="4 7"/>`;
   if (em)
     n += `<g class="n" data-k="t" tabindex="0" role="button" aria-label="Rename the map"><circle class="hit" cx="52" cy="52" r="15" fill="#26304f" stroke="#ffffff80"/><path d="M46 58l1.5 -5 8 -8 3.5 3.5 -8 8z" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></g><g class="n" data-k="new" tabindex="0" role="button" aria-label="Add a new goal"><circle class="hit" cy="${add}" r="46" fill="#0d1428" stroke="#ffffff80" stroke-width="2" stroke-dasharray="6 7"/><path d="M-10 ${add - 10}h20m-10 -10v20" stroke="#fff" stroke-width="3"/><text y="${add + 20}" font-size="13">New goal</text></g>`;
   const M = $('#map'),
@@ -205,18 +217,27 @@ function ring(n) {
   }
   return out;
 }
+/* on a phone the steps go in rows of three under it */
+const threes = (n) =>
+  [...Array(n)].map((_, i) => {
+    const row = Math.floor(i / 3),
+      k = Math.min(3, n - row * 3);
+    return [((i % 3) - (k - 1) / 2) * 118, 175 + row * 118];
+  });
 function drawIn(g, q) {
   const gi = S.goals.indexOf(g),
     col = PAL[(g.col ?? gi) % PAL.length],
     l = q.s || [],
     on = fin(q),
     p = part(q),
-    pos = ring(l.length + (em ? 1 : 0)),
+    tall = phone(),
+    cells = l.length + (em ? 1 : 0),
+    pos = tall ? threes(cells) : ring(cells),
     C = 2 * Math.PI * 84;
   let a = '',
     n = '',
-    mx = 470,
-    my = 310;
+    mx = tall ? 182 : 470,
+    my = tall ? 110 : 310;
   $('#mapback').hidden = false;
   $('#maph').textContent = em
     ? 'Tap + to add steps. Tap a step to rename or delete it.'
@@ -226,7 +247,7 @@ function drawIn(g, q) {
   $('#mapn').textContent = l.length ? `${l.filter((x) => x.d).length} of ${l.length} done` : on ? 'Done' : '';
   pos.forEach(([x, y], i) => {
     const c = l[i];
-    mx = Math.max(mx, Math.abs(x) + 85);
+    if (!tall) mx = Math.max(mx, Math.abs(x) + 85);
     my = Math.max(my, Math.abs(y) + 85);
     a += `<path d="M0 0L${x} ${y}" stroke="${col}" stroke-width="${c && c.d ? 3.5 : 2}" ${c ? '' : 'stroke-dasharray="4 7"'} opacity="${c && c.d ? 0.8 : 0.32}"/>`;
     if (!c) {
@@ -241,8 +262,9 @@ function drawIn(g, q) {
   });
   const t = wrap(q.t, 14),
     M = $('#map');
-  M.setAttribute('viewBox', `${-mx} ${-my} ${mx * 2} ${my * 2}`);
-  M.style.aspectRatio = mx + '/' + my;
+  const top = tall ? 110 : my;
+  M.setAttribute('viewBox', `${-mx} ${-top} ${mx * 2} ${top + my}`);
+  M.style.aspectRatio = mx * 2 + '/' + (top + my);
   put(
     '#map',
     `${a}<circle class="${on ? 'lit2' : ''}" r="94" fill="${on ? col : '#141c34'}" style="--g:${col}"/><circle r="84" fill="none" stroke="${on ? '#0a102433' : 'var(--track)'}" stroke-width="8"/>${p && !on ? `<circle r="84" fill="none" stroke="${col}" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C * p} ${C}" transform="rotate(-90)"/>` : ''}${t.map((w, j) => `<text y="${(j - (t.length - 1) / 2) * 23 - 10}" font-size="19" style="font-weight:700${on ? ';fill:#0a1024' : ''}">${esc(w)}</text>`).join('')}<text y="${t.length * 11.5 + 10}" font-size="14" style="fill:${on ? '#0a1024' : col}">${on ? 'Complete' : l.length ? l.filter((x) => x.d).length + ' of ' + l.length : em ? 'No steps yet' : 'Not done yet'}</text>
@@ -502,6 +524,16 @@ function say(t) {
   toast(t, () => {});
   $('#toast button').remove();
 }
+/* delete from a list, with Undo that puts each thing back where it was */
+function drop(list, test) {
+  const gone = S[list].map((x, i) => [i, x]).filter(([, x]) => test(x));
+  S[list] = S[list].filter((x) => !test(x));
+  all();
+  const x = gone[0][1];
+  toast(gone.length > 1 ? `${gone.length} deleted.` : `${x.title || x.t || x.n} deleted.`, () => {
+    for (const [i, x] of gone) S[list].splice(i, 0, x);
+  });
+}
 function toast(t, undo) {
   clearTimeout(tt);
   const b = $('#toast');
@@ -509,8 +541,7 @@ function toast(t, undo) {
   b.hidden = false;
   b.lastChild.onclick = () => {
     undo();
-    save();
-    drawGoals();
+    all();
     b.hidden = true;
   };
   tt = setTimeout(() => (b.hidden = true), 6000);

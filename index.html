@@ -32,7 +32,7 @@
               <span class="sm" id="yln"></span>
             </div>
           </section>
-          <section class="c" style="--s: 5">
+          <section data-card="plan" class="c" style="--s: 5">
             <header>
               <h2>Today's plan</h2>
               <span class="row"
@@ -44,7 +44,7 @@
               <input type="text" aria-label="Add to today" placeholder="Add to today, like Call home 8pm" />
             </form>
           </section>
-          <section class="c" style="--s: 4">
+          <section data-card="dump" class="c" style="--s: 4">
             <header><h2>Clear your head</h2></header>
             <textarea
               id="dump"
@@ -59,12 +59,12 @@
             </div>
             <p class="note sm" id="sorted" role="status"></p>
           </section>
-          <section class="c" style="--s: 3">
+          <section data-card="ring" class="c" style="--s: 3">
             <header><h2>Today so far</h2></header>
             <div class="ring" id="ring"></div>
             <div id="parts"></div>
           </section>
-          <section class="c big" style="--s: 8">
+          <section data-card="habits" class="c big" style="--s: 8">
             <header>
               <h2>Habits</h2>
               <span class="row"
@@ -75,7 +75,7 @@
             </header>
             <div class="habits" id="habits"></div>
           </section>
-          <section class="c water" style="--s: 4" id="water">
+          <section data-card="water" class="c water" style="--s: 4" id="water">
             <header>
               <h2>Water</h2>
               <span class="row"
@@ -160,14 +160,14 @@
             <div class="chips" id="wlog"></div>
             <p class="soft sm" id="wleft" style="margin-top: 9px"></p>
           </section>
-          <section class="c sleep" style="--s: 4">
+          <section data-card="sleep" class="c sleep" style="--s: 4">
             <header>
               <h2>Sleep</h2>
               <span class="soft sm">Drag the moon</span>
             </header>
             <div id="sleep"></div>
           </section>
-          <section class="c" style="--s: 4">
+          <section data-card="gym" class="c" style="--s: 4">
             <header>
               <h2>Gym</h2>
               <span class="row"
@@ -177,7 +177,7 @@
             <div class="chips" id="gplan"></div>
             <div id="gym" style="margin-top: 8px"></div>
           </section>
-          <section class="c" style="--s: 4">
+          <section data-card="focus" class="c" style="--s: 4">
             <header>
               <h2>Focus tower</h2>
               <span class="soft sm">One floor per minute</span>
@@ -192,7 +192,7 @@
               </div>
             </div>
           </section>
-          <section class="c" style="--s: 4">
+          <section data-card="mood" class="c" style="--s: 4">
             <header><h2>Check in</h2></header>
             <span id="ml">Mood</span>
             <div class="pills" role="radiogroup" aria-labelledby="ml" id="mood"></div>
@@ -200,7 +200,7 @@
             <div class="pills" role="radiogroup" aria-labelledby="el" id="energy"></div>
             <p class="soft sm" id="moodnote"></p>
           </section>
-          <section class="c" style="--s: 4">
+          <section data-card="todo" class="c" style="--s: 4">
             <header>
               <h2>To do</h2>
               <span class="soft sm" id="todoc"></span>
@@ -210,14 +210,14 @@
               <input type="text" aria-label="Add a to do" placeholder="Add a to do" />
             </form>
           </section>
-          <section class="c" style="--s: 4">
+          <section data-card="due" class="c" style="--s: 4">
             <header>
               <h2>Uni deadlines</h2>
               <button class="lnk" id="dueadd">Add</button>
             </header>
             <div id="due"></div>
           </section>
-          <section class="c" style="--s: 4">
+          <section data-card="weather" class="c" style="--s: 4">
             <header>
               <h2>Weather</h2>
               <span class="soft sm" id="wsrc"></span>
@@ -227,11 +227,6 @@
               ><span><span id="wsay"></span><br /><span class="soft sm" id="wnote"></span></span>
             </div>
             <div class="wxr sm" id="wnext"></div>
-            <div class="chips mt" id="wchips">
-              <button data-w="live">Live</button><button data-w="clear">Clear</button
-              ><button data-w="cloud">Cloud</button><button data-w="rain">Rain</button
-              ><button data-w="storm">Storm</button><button data-w="fog">Fog</button>
-            </div>
             <p class="soft sm" style="margin-top: 10px">
               Weather by
               <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color: inherit"
@@ -239,11 +234,11 @@
               >
             </p>
           </section>
-          <section class="c" style="--s: 4">
+          <section data-card="streaks" class="c" style="--s: 4">
             <header><h2>Streaks</h2></header>
             <div id="streaks"></div>
           </section>
-          <section class="c" style="--s: 4">
+          <section data-card="line" class="c" style="--s: 4">
             <header><h2>One line a day</h2></header>
             <textarea
               id="line"
@@ -253,7 +248,7 @@
             ></textarea>
             <div id="lines"></div>
           </section>
-          <section class="c big" style="--s: 12">
+          <section data-card="goals" class="c big" style="--s: 12">
             <header>
               <h2>Your goals</h2>
               <button class="lnk" data-go="goals">Open the goal map</button>
@@ -261,6 +256,9 @@
             <div class="goalbars" id="goalbars"></div>
           </section>
         </div>
+        <p style="text-align: center; margin-top: 18px">
+          <button class="btn" id="cards">Choose cards</button>
+        </p>
       </div>
       <div class="screen" id="week" hidden>
         <div class="pagehead row">
@@ -285,9 +283,12 @@
                 <div id="cal"></div>
               </div>
             </div>
-            <p class="soft sm" style="margin-top: 10px">
+            <p class="soft sm wideonly" style="margin-top: 10px">
               Click an empty time to add. Click a block to edit it. Drag a block to move it, or drag its
               bottom edge to change the finish.
+            </p>
+            <p class="soft sm phoneonly" style="margin-top: 10px">
+              Tap a day to see it. Tap an empty time to add, or a block to edit it.
             </p>
           </section>
           <section class="c big">

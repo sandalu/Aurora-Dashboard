@@ -1,5 +1,8 @@
 /* ---------- week ---------- */
-let wk = wkOf(TODAY);
+let wk = wkOf(TODAY),
+  vd = wd(TODAY); // the day a phone shows. Wide screens show all 7
+const span = () => (phone() ? 1 : 7),
+  day0 = () => wk * 7 + (phone() ? vd : 0);
 const hrs = (a, b, k) =>
     S.events.filter((e) => live(e) && e.day >= a && e.day <= b && e.kind == k).reduce((s, e) => s + e.dur, 0),
   n1 = (x) => +x.toFixed(2);
@@ -8,17 +11,19 @@ function drawWeek() {
     a = date(ds[0]),
     z = date(ds[6]),
     mo = (d) => d.toLocaleDateString('en-AU', { month: 'long' }),
-    w = 100 / 7,
+    cs = phone() ? [ds[vd]] : ds,
+    w = 100 / cs.length,
     HH = H1 - H0;
   $('#weekname').textContent =
     a.getMonth() == z.getMonth()
       ? `${a.getDate()} to ${z.getDate()} ${mo(z)}`
       : `${a.getDate()} ${mo(a)} to ${z.getDate()} ${mo(z)}`;
-  $('#wnow').hidden = wk == wkOf(TODAY);
+  $('#wnow').hidden = wk == wkOf(TODAY) && (!phone() || vd == wd(TODAY));
+  $('#wnow').textContent = phone() ? 'Today' : 'This week';
   $('#days').innerHTML = ds
     .map(
       (d, i) =>
-        `<span class="sm ${d == TODAY ? 'now' : ''}">${DN[i]}<b>${date(d).getDate()}</b>${sick(d) ? '<em>Sick day</em>' : ''}${S.due
+        `<span class="sm ${d == TODAY ? 'now' : ''}" ${phone() ? `role="button" tabindex="0" data-d="${i}" aria-pressed="${i == vd}"` : ''}>${DN[i]}<b>${date(d).getDate()}</b>${sick(d) ? '<em>Sick day</em>' : ''}${S.due
           .filter((u) => u.day == d)
           .map((u) => `<em class="dd" title="${esc(u.t)}">Due: ${esc(u.t)}</em>`)
           .join('')}</span>`,
@@ -28,7 +33,7 @@ function drawWeek() {
     .map((_, i) => (i ? `<span style="top:${i * PX}px">${clock(H0 + i)}</span>` : ''))
     .join('');
   $('#cal').style.height = HH * PX + 'px';
-  const vis = S.events.filter((e) => e.day >= ds[0] && e.day <= ds[6]).sort((x, y) => x.start - y.start),
+  const vis = S.events.filter((e) => e.day >= cs[0] && e.day <= cs.at(-1)).sort((x, y) => x.start - y.start),
     pos = new Map(
       vis.map((e) => {
         const o = vis.filter((x) => x.day == e.day && x.start < e.start + e.dur && e.start < x.start + x.dur);
@@ -37,17 +42,17 @@ function drawWeek() {
     );
   put(
     '#cal',
-    ds
+    cs
       .map((d, i) => `<div class="col ${d == TODAY ? 'now' : ''}" style="left:${i * w}%;width:${w}%"></div>`)
       .join('') +
       vis
         .map((e) => {
           const [i, n] = pos.get(e);
-          return `<div class="ev ${e.x ? 'offe' : e.done ? 'done' : ''}" tabindex="0" role="button" data-k="v${e.id}" aria-label="${esc(e.title)}, ${DN[wd(e.day)]} ${clock(e.start)}. Press Enter to edit, arrow keys to move." title="${esc(e.title)}, ${clock(e.start)} to ${clock(e.start + e.dur)}" style="--k:var(--${e.kind});left:calc(${(e.day - ds[0] + i / n) * w}% + 3px);width:calc(${w / n}% - 6px);top:${(e.start - H0) * PX + 1}px;height:${Math.max(e.dur * PX - 2, 20)}px;${e.dur < 1.25 ? 'padding-block:1px' : ''}"><b>${esc(e.title)}</b>${e.x ? WHY[e.x] || 'Cancelled' : e.dur >= 1 ? clock(e.start) + ' to ' + clock(endOf(e)) : ''}<span class="rz"></span></div>`;
+          return `<div class="ev ${e.x ? 'offe' : e.done ? 'done' : ''}" tabindex="0" role="button" data-k="v${e.id}" aria-label="${esc(e.title)}, ${DN[wd(e.day)]} ${clock(e.start)}. Press Enter to edit, arrow keys to move." title="${esc(e.title)}, ${clock(e.start)} to ${clock(e.start + e.dur)}" style="--k:var(--${e.kind});left:calc(${(e.day - cs[0] + i / n) * w}% + 3px);width:calc(${w / n}% - 6px);top:${(e.start - H0) * PX + 1}px;height:${Math.max(e.dur * PX - 2, 20)}px;${e.dur < 1.25 ? 'padding-block:1px' : ''}"><b>${esc(e.title)}</b>${e.x ? WHY[e.x] || 'Cancelled' : e.dur >= 1 ? clock(e.start) + ' to ' + clock(endOf(e)) : ''}<span class="rz"></span></div>`;
         })
         .join('') +
-      (wk == wkOf(TODAY) && nowH() >= H0
-        ? `<div class="nowline" style="top:${(nowH() - H0) * PX}px;left:${wd(TODAY) * w}%;width:${w}%"></div>`
+      (cs.includes(TODAY) && nowH() >= H0
+        ? `<div class="nowline" style="top:${(nowH() - H0) * PX}px;left:${cs.indexOf(TODAY) * w}%;width:${w}%"></div>`
         : ''),
   );
   $('#legend').innerHTML = S.types
@@ -71,12 +76,31 @@ $('#wnext2').onclick = () => {
   wk++;
   drawWeek();
 };
+$('#days').onclick = (e) => {
+  const b = e.target.closest('[data-d]');
+  if (b) {
+    vd = +b.dataset.d;
+    drawWeek();
+    $(`#days [data-d="${vd}"]`).focus();
+  }
+};
+$('#days').onkeydown = (e) => {
+  if (e.key == 'Enter' || e.key == ' ') {
+    e.preventDefault();
+    e.target.click();
+  }
+};
 $('#wnow').onclick = () => {
+  vd = wd(TODAY);
   wk = wkOf(TODAY);
   drawWeek();
 };
 $('#evadd').onclick = () =>
-  editEvent(null, wk == wkOf(TODAY) ? TODAY : wk * 7, Math.min(22, Math.max(H0, Math.ceil(nowH()))));
+  editEvent(
+    null,
+    phone() ? day0() : wk == wkOf(TODAY) ? TODAY : wk * 7,
+    Math.min(22, Math.max(H0, Math.ceil(nowH()))),
+  );
 $('#wcopy').onclick = () => {
   const a = wk * 7,
     l = S.events
@@ -209,10 +233,10 @@ cal.addEventListener('pointermove', (e) => {
     dg.el.style.height = dg.v.dur * PX - 2 + 'px';
     return;
   }
-  dg.v.day = dg.d + Math.round((e.clientX - dg.x) / (cal.clientWidth / 7));
+  if (!phone()) dg.v.day = dg.d + Math.round((e.clientX - dg.x) / (cal.clientWidth / 7));
   dg.v.start = dg.s + Math.round(((e.clientY - dg.y) / PX) * 4) / 4;
   fix(dg.v);
-  dg.el.style.left = `calc(${((dg.v.day - wk * 7) * 100) / 7}% + 3px)`;
+  dg.el.style.left = `calc(${((dg.v.day - day0()) * 100) / span()}% + 3px)`;
   dg.el.style.top = (dg.v.start - H0) * PX + 1 + 'px';
 });
 cal.addEventListener('pointerup', () => {
@@ -245,7 +269,7 @@ cal.addEventListener('click', (e) => {
   const b = cal.getBoundingClientRect();
   editEvent(
     null,
-    wk * 7 + Math.min(6, Math.floor(((e.clientX - b.left) / b.width) * 7)),
+    day0() + Math.min(span() - 1, Math.floor(((e.clientX - b.left) / b.width) * span())),
     Math.min(23, H0 + Math.floor(((e.clientY - b.top) / PX) * 2) / 2),
   );
 });
@@ -457,19 +481,19 @@ function drawReview() {
   for (let d = a; d < a + 7; d++) {
     if (d <= TODAY && S.log[d]) {
       hb += count(d);
-      dd++;
+      dd += total(d);
     }
     ft += (S.log[d] && S.log[d].tow) || 0;
   }
-  const gy = S.habits.findIndex((h) => h.a == 'gym');
+  const gy = S.habits.find((h) => h.a == 'gym');
   let g = 0;
-  for (let d = a; d < a + 7; d++) g += done(gy, d);
+  for (let d = a; d < a + 7; d++) g += gy ? done(gy, d) : 0;
   $('#rvw').textContent = 'For the week on screen';
   $('#rvs').innerHTML = [
     [n1(Object.keys(KIND).reduce((s, k) => s + hrs(a, a + 6, k), 0)), 'hours planned'],
-    [g, 'gym days'],
+    ...(gy ? [[g, 'gym days']] : []),
     [ft, 'focus towers'],
-    [dd ? Math.round((hb / dd / 8) * 100) + '%' : '0%', 'habits done'],
+    [dd ? Math.round((hb / dd) * 100) + '%' : '0%', 'habits done'],
   ]
     .map((x) => `<span><b class="num">${x[0]}</b><span class="soft sm">${x[1]}</span></span>`)
     .join('');

@@ -516,8 +516,7 @@ function editEvent(e, day, start) {
           [
             'Delete',
             () => {
-              S.events = S.events.filter((x) => x !== e);
-              all();
+              drop('events', (x) => x === e);
             },
           ],
           ...(e.sid
@@ -525,8 +524,7 @@ function editEvent(e, day, start) {
                 [
                   'Delete this and later ones',
                   () => {
-                    S.events = S.events.filter((x) => !(x.sid == e.sid && x.day >= e.day));
-                    all();
+                    drop('events', (x) => x.sid == e.sid && x.day >= e.day);
                   },
                 ],
               ]

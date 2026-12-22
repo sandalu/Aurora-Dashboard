@@ -106,9 +106,7 @@ function roadForm(r, from) {
       ? []
       : [
           twice('road', () => {
-            S.roads.splice(S.roads.indexOf(r), 1);
-            save();
-            drawRoads();
+            drop('roads', (x) => x === r);
           }),
         ],
     n ? 'Add road' : 'Update',
@@ -288,9 +286,7 @@ const editUni = (u) =>
           [
             'Delete',
             () => {
-              S.unis = S.unis.filter((x) => x !== u);
-              save();
-              drawUnis();
+              drop('unis', (x) => x === u);
             },
           ],
         ]

@@ -10,7 +10,7 @@ It runs in the browser with no account and no server. Your data never leaves you
 
 | Screen | Features |
 | --- | --- |
-| **Today** | Plan, habits with streaks, water in ml, sleep, gym sets, focus timer, mood, live weather |
+| **Today** | Plan, your own habits with streaks, water in ml, sleep, gym sets, focus timer, mood, live weather |
 | **Week** | Drag and drop calendar with your own event types, repeating events, longer or cancelled shifts, sick days, pay for each job |
 | **Goals** | A goal tree with sub goals and steps, linked to a grades tracker |
 | **Roads** | Big goals as a road with stops, built by you or started from a template |
@@ -20,6 +20,9 @@ Some details I care about:
 
 * Type `lecture every mon 9am to 11am` and it lands in the calendar for 12 weeks.
 * If a shift runs long, the app updates your pay and offers to move whatever it now overlaps.
+* Hide any card you do not use, and the others fill the gap.
+* Deleted something by mistake? There is an Undo.
+* On a phone, the week shows one day at a time and the goal tree grows downwards.
 * Sick days pause your streaks instead of breaking them.
 * When a unit reaches a passing final mark, it completes itself in the goal tree.
 

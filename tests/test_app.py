@@ -81,7 +81,7 @@ def test_sick_day_cancels_plans_and_keeps_streaks(page):
     page.click("#sickb")
     page.click("#da .main")
     assert page.evaluate("S.events[0].x") == "sick"
-    assert page.evaluate("streak(2)") == 3
+    assert page.evaluate("streak(S.habits[2])") == 3
 
 
 def test_passing_a_unit_completes_it_in_the_goal_map(page):
@@ -224,3 +224,85 @@ def test_older_roads_keep_their_progress(page):
     roads = page.evaluate("S.roads.map(r => [r.t, r.s.filter(s => s.d).length, r.s.length])")
     assert roads == [["Road to PR", 2, 8], ["Road to PhD", 1, 8]]
     assert page.evaluate("S.prop") == "My idea"
+
+
+def test_habits_can_be_added_changed_and_removed(page):
+    page.click("#habits button >> nth=2")
+    page.click("#hedit")
+    page.click("#hr [data-i='7'] [data-rm]")
+    page.click("#hrn [data-add='']")
+    page.keyboard.type("Walk the dog")
+    page.click("#hr [data-i='7'] [data-ic]")
+    page.click(".hbp [data-j='9']")
+    page.click("#da .main")
+    assert page.locator("#habits button").count() == 8
+    page.click("text=Walk the dog")
+    page.click("#hedit")
+    page.click("#hr [data-i='0'] [data-rm]")
+    page.click("#da .main")
+    page.reload()
+    assert page.evaluate("[count(TODAY), total(TODAY), S.habits.at(-1).i]") == [2, 7, 9]
+    # yesterday still counts the 8 habits of that day
+    assert page.evaluate("total(TODAY - 1)") == 8
+
+
+def test_cards_can_be_hidden_and_the_row_fills_up(page):
+    page.click("#cards")
+    page.uncheck("[name=sleep]")
+    page.uncheck("[name=gym]")
+    page.click("#da .main")
+    page.reload()
+    assert not page.is_visible("#sleep")
+    row = page.evaluate("$$('#today [data-card]:not([hidden])').map(e => +e.style.getPropertyValue('--s'))")
+    total = 0
+    for width in row:
+        total += width
+        assert total <= 12
+        total %= 12
+    assert total == 0
+
+
+def test_undo_brings_back_a_deleted_event_and_to_do(page):
+    page.fill("#todoadd input", "Buy flowers")
+    page.press("#todoadd input", "Enter")
+    page.click("#todo .x")
+    assert page.evaluate("S.todos.length") == 0
+    page.click("#toast button")
+    assert page.evaluate("S.todos[0].t") == "Buy flowers"
+    page.fill("#planadd input", "Dentist 4pm")
+    page.press("#planadd input", "Enter")
+    page.click("#plan [data-ed]")
+    page.click("#da >> text=Delete")
+    assert page.evaluate("S.events.length") == 0
+    page.click("#toast button")
+    assert page.evaluate("S.events[0].title") == "Dentist"
+
+
+def test_phone_shows_one_day_and_nothing_runs_off_the_screen(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.reload()
+    page.fill("#planadd input", "Dentist 4pm")
+    page.press("#planadd input", "Enter")
+    page.click("nav >> text=Week")
+    assert page.locator("#cal .col").count() == 1
+    assert page.locator("#cal .ev").count() == 1
+    page.click("#days [data-d='0']")
+    page.click("#days [data-d='6']")
+    assert page.locator("#cal .ev").count() == 0
+    page.click("nav >> text=Goals")
+    assert page.evaluate("$('#map').getBoundingClientRect().right <= innerWidth")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
+def test_older_habits_keep_their_history(page):
+    page.evaluate(
+        """() => { for (let d = TODAY - 4; d <= TODAY; d++) W(d).h = { 4: true, 5: true };
+        const o = JSON.parse(JSON.stringify(S));
+        o.habits.forEach(h => { delete h.id; delete h.i; });
+        o.habits[4].n = 'Make a video';
+        delete o.hid; delete o.oldh; delete o.hide;
+        localStorage.setItem(KEY, JSON.stringify(o)); canSave = false; }"""
+    )
+    page.reload()
+    assert page.evaluate("S.habits[4].n") == "Make a video"
+    assert page.evaluate("[streak(S.habits[4]), count(TODAY - 2), total(TODAY - 2)]") == [5, 2, 8]

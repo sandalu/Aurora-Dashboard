@@ -13,6 +13,7 @@ function drawToday() {
     dues = S.due.filter((u) => u.day == TODAY || u.day == TODAY + 1).sort((a, b) => a.day - b.day),
     pd = t.filter((e) => e.done).length,
     hc = count(TODAY),
+    ht = total(TODAY),
     nx = t.find((e) => !e.done && e.start + e.dur > nowH()) || t.find((e) => !e.done),
     y = date(TODAY).getFullYear(),
     dl = idx(y, 11, 31) - TODAY,
@@ -30,7 +31,7 @@ function drawToday() {
         : t.length
           ? 'Everything on your plan is done.'
           : 'Nothing planned yet.');
-  $('#gbloom').textContent = hc == 8 ? 'All 8 lights are in your sky.' : `${hc} of 8 lights in your sky.`;
+  $('#gbloom').textContent = hc == ht ? 'Every light is in your sky.' : `${hc} of ${ht} lights in your sky.`;
   $('#yl').textContent = dl == 1 ? '1 day' : dl + ' days';
   $('#yln').textContent = 'left in ' + y;
   $('#ylb').style.width = ((yd - dl) / yd) * 100 + '%';
@@ -57,13 +58,13 @@ function drawToday() {
         )
         .join(''),
   );
-  const tot = 8 + t.length,
+  const tot = ht + t.length,
     p = Math.round(((hc + pd) / tot) * 100),
     C = 2 * Math.PI * 62;
   $('#ring').innerHTML =
     `<svg viewBox="0 0 160 160" width="170" aria-hidden="true"><circle cx="80" cy="80" r="62" fill="none" stroke="var(--track)" stroke-width="13"/>${p ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--gold)" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(C * p) / 100} ${C}" transform="rotate(-90 80 80)"/>` : ''}</svg><div><b class="num">${p}%</b><span class="soft sm">${hc + pd} of ${tot} done</span></div>`;
   $('#parts').innerHTML = [
-    ['Habits', hc, 8],
+    ['Habits', hc, ht],
     ['Plan', pd, t.length],
   ]
     .map(
@@ -147,8 +148,8 @@ function drawTodo() {
 $('#todo').onclick = (e) => {
   const d = e.target.closest('[data-del]'),
     b = e.target.closest('.tick');
-  if (d) S.todos = S.todos.filter((t) => t.id != d.dataset.del);
-  else if (b) {
+  if (d) return drop('todos', (t) => t.id == d.dataset.del);
+  if (b) {
     const t = S.todos.find((t) => 't' + t.id == b.dataset.k);
     t.done = !t.done;
   } else return;
@@ -345,13 +346,13 @@ $('#gym').onclick = (e) => {
   if (!b) return;
   const l = W(),
     k = b.dataset.k.slice(1),
-    gi = S.habits.findIndex((h) => h.a == 'gym');
+    gh = S.habits.find((h) => h.a == 'gym');
   l.gs = l.gs || {};
   l.gp = plan(TODAY);
   l.gs[k] = !l.gs[k];
-  if (gi >= 0 && sets(TODAY).every(Boolean)) {
+  if (gh && sets(TODAY).every(Boolean)) {
     l.h = l.h || {};
-    l.h[gi] = true;
+    l.h[gh.id] = true;
   }
   all();
 };
@@ -481,9 +482,7 @@ const editDue = (u) =>
           [
             'Handed in, remove it',
             () => {
-              S.due = S.due.filter((x) => x !== u);
-              save();
-              drawDue();
+              drop('due', (x) => x === u);
             },
           ],
         ]
@@ -511,3 +510,49 @@ $('#line').oninput = (e) => {
   W().line = e.target.value;
   save();
 };
+/* ---------- choose the cards on Today ---------- */
+const CARDS = $$('#today [data-card]').map((el) => ({
+  el,
+  id: el.dataset.card,
+  w: +el.style.getPropertyValue('--s'),
+}));
+/* when cards are hidden, the others in that row grow to fill the gap */
+function drawCards() {
+  let row = [],
+    sum = 0;
+  const flush = () => {
+    for (let i = 0; sum < 12 && row.length; i++, sum++) row[i % row.length].s++;
+    row.forEach((c) => c.el.style.setProperty('--s', c.s));
+    row = [];
+    sum = 0;
+  };
+  for (const c of CARDS) {
+    c.el.hidden = S.hide.includes(c.id);
+    if (c.el.hidden) continue;
+    if (sum + c.w > 12) flush();
+    c.s = c.w;
+    row.push(c);
+    sum += c.w;
+  }
+  flush();
+}
+const chooseCards = () =>
+  ask(
+    'Cards on Today',
+    [
+      {
+        html: '<p class="soft sm" style="margin-bottom:12px">Untick what you do not use. Nothing is deleted, so you can bring a card back any time.</p>',
+      },
+      ...CARDS.map((c) => ({
+        k: c.id,
+        l: esc(c.el.querySelector('h2').textContent),
+        type: 'checkbox',
+        v: !S.hide.includes(c.id),
+      })),
+    ],
+    (v) => {
+      S.hide = CARDS.map((c) => c.id).filter((id) => !v[id]);
+      all();
+    },
+  );
+$('#cards').onclick = chooseCards;

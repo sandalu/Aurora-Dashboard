@@ -35,6 +35,7 @@ function settings() {
       if (v.city != (S.city?.n || '')) setCity(v.city);
     },
     [
+      ['Cards on Today', () => setTimeout(chooseCards)],
       [
         'Save a backup',
         () => {

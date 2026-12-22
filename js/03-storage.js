@@ -22,7 +22,10 @@ const fresh = () => ({
     ['Read', '10 pages', '#5cc49a'],
     ['Protein goal', '4 meals', '#e58aa8'],
     ['Phone away', 'by 10:30pm', '#8fc25a'],
-  ].map((h) => ({ n: h[0], sub: h[1], c: h[2], a: h[3] || '' })),
+  ].map((h, i) => ({ id: i, i, n: h[0], sub: h[1], c: h[2], a: h[3] || '' })),
+  hid: 8, // id for the next habit. Ids are never used twice, because the log is kept by id
+  oldh: [], // removed habits, so past days keep their colour in the year picture
+  hide: [], // cards the person does not want on Today
   log: {},
   events: [],
   todos: [],
@@ -132,6 +135,10 @@ function load(o) {
   n.show = { roads: Array.isArray(o.roads) ? shown : 1 };
   n.roads = loadRoads(o.roads, shown);
   n.types = loadTypes(o);
+  n.habits = o.habits.map((h, i) => ({ ...h, id: h.id ?? i, i: h.i ?? i % 8 }));
+  n.oldh = Array.isArray(o.oldh) ? o.oldh : [];
+  n.hide = Array.isArray(o.hide) ? o.hide : [];
+  n.hid = Math.max(+o.hid || 8, ...[...n.habits, ...n.oldh].map((h) => h.id + 1));
   n.events = n.events.map((e) => (n.types.some((t) => t.id == e.kind) ? e : { ...e, kind: 'life' }));
   const flat = (l) =>
     (l || []).flatMap((x) => {
@@ -172,7 +179,8 @@ const valid = (o) =>
   o &&
   o.v === 1 &&
   Array.isArray(o.habits) &&
-  o.habits.length === 8 &&
+  o.habits.length > 0 &&
+  o.habits.every((h) => h && h.n) &&
   ['events', 'todos', 'due', 'goals', 'grades', 'unis', 'pts'].every((k) => Array.isArray(o[k])) &&
   ['log', 'gym', 'roads', 'review', 'pay'].every((k) => o[k] && typeof o[k] == 'object');
 let S = fresh(),

@@ -12,4 +12,5 @@ function put(sel, html) {
     n && n.focus({ preventScroll: true });
   }
 }
+const phone = () => matchMedia('(max-width: 760px)').matches;
 const rand = (s) => () => (s = (s * 16807) % 2147483647) / 2147483647;

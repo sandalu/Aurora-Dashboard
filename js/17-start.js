@@ -44,6 +44,7 @@ function all() {
   syncTypes();
   drawNav();
   drawHabits();
+  drawCards();
   drawToday();
   drawTodo();
   drawWater();
@@ -78,4 +79,9 @@ const tickOver = () => {
 setInterval(tickOver, 60000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) tickOver();
+});
+
+matchMedia('(max-width: 760px)').addEventListener('change', () => {
+  drawWeek();
+  drawMap();
 });

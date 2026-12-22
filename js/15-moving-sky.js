@@ -9,7 +9,7 @@ const HUE = [
     [125, 240, 168],
     [79, 216, 208],
   ],
-  lvl = Array(8).fill(0.1);
+  lvl = Array(12).fill(0.1);
 let glow = 0,
   clk = 0,
   last = 0,
@@ -22,8 +22,13 @@ function paintHero(t) {
     hh = c.height,
     im = x.createImageData(w, hh),
     d = im.data;
-  const mid = HUE.map(
-    (_, i) => 142 + i * 152 + Math.sin(t * 0.31 + i * 1.3) * 30 + Math.sin(t * 0.13 + i * 2.1) * 18,
+  /* one band for each habit, spread across the sky */
+  const n = S.habits.length,
+    gap = n > 1 ? 1064 / (n - 1) : 0,
+    wide = Math.max(76, Math.min(190, gap * 0.645));
+  const mid = S.habits.map(
+    (_, i) =>
+      (n > 1 ? 142 + i * gap : 650) + Math.sin(t * 0.31 + i * 1.3) * 30 + Math.sin(t * 0.13 + i * 2.1) * 18,
   );
   for (let y = 0; y < hh; y++) {
     const v = y / hh;
@@ -32,8 +37,8 @@ function paintHero(t) {
       let R = 8,
         G = 16,
         B = 36;
-      for (let i = 0; i < 8; i++) {
-        const dx = (u - mid[i] - Math.sin(v * 3.4 + t * 0.5 + i) * 24) / 98;
+      for (let i = 0; i < n; i++) {
+        const dx = (u - mid[i] - Math.sin(v * 3.4 + t * 0.5 + i) * 24) / wide;
         if (dx < -1 || dx > 1) continue;
         const e = 1 - dx * dx,
           b = 0.76 + 0.045 * Math.sin(u * 0.013 + t * 0.6 + i),
@@ -44,9 +49,9 @@ function paintHero(t) {
             Math.sqrt(e) *
             f *
             (0.74 + 0.17 * Math.sin(u * 0.075 + t * 1.2 + i * 2) + 0.09 * Math.sin(u * 0.19 - t * 1.7));
-        R += HUE[i][0] * a * 0.8;
-        G += HUE[i][1] * a * 0.8;
-        B += HUE[i][2] * a * 0.8;
+        R += HUE[i % 8][0] * a * 0.8;
+        G += HUE[i % 8][1] * a * 0.8;
+        B += HUE[i % 8][2] * a * 0.8;
       }
       const p = (y * w + k) * 4;
       d[p] = R;
@@ -97,10 +102,10 @@ function paintPage(t) {
   }
   x.putImageData(im, 0, 0);
 }
-const aim = (i) => (done(i) ? 1 : 0.1);
+const aim = (i) => (S.habits[i] && done(S.habits[i]) ? 1 : 0.1);
 function still() {
-  for (let i = 0; i < 8; i++) lvl[i] = aim(i);
-  glow = count(TODAY) / 8;
+  for (let i = 0; i < 12; i++) lvl[i] = aim(i);
+  glow = count(TODAY) / total(TODAY);
   paintHero(clk);
   paintPage(clk);
 }
@@ -115,8 +120,8 @@ function loop(now) {
   last = now;
   const dt = Math.min(0.1, gap / 1000);
   clk += dt * (motion() == 'calm' ? 0.4 : 1);
-  for (let i = 0; i < 8; i++) lvl[i] += (aim(i) - lvl[i]) * Math.min(1, dt * 2);
-  glow += (count(TODAY) / 8 - glow) * Math.min(1, dt * 1.5);
+  for (let i = 0; i < 12; i++) lvl[i] += (aim(i) - lvl[i]) * Math.min(1, dt * 2);
+  glow += (count(TODAY) / total(TODAY) - glow) * Math.min(1, dt * 1.5);
   paintPage(clk);
   if (!$('#today').hidden && scrollY < 470) paintHero(clk);
 }

@@ -28,7 +28,7 @@ function drawYear() {
       }
       const x = idx(yr, i, d),
         c = x <= TODAY ? count(x) : 0;
-      o += `<i class="${x == TODAY ? 'today' : ''}" data-n="${c}" data-x="${x}" data-m="${i}" data-tip="${d} ${m.slice(0, 3)}${sick(x) ? ': sick day' : x <= TODAY ? `: ${c} of 8 habits` : ''}" ${c ? `style="background:${RAMP[Math.min(4, c >> 1)]}"` : ''}></i>`;
+      o += `<i class="${x == TODAY ? 'today' : ''}" data-n="${c}" data-x="${x}" data-m="${i}" data-tip="${d} ${m.slice(0, 3)}${sick(x) ? ': sick day' : x <= TODAY ? `: ${c} of ${total(x)} habits` : ''}" ${c ? `style="background:${RAMP[Math.min(4, Math.floor((c / total(x)) * 4))]}"` : ''}></i>`;
     }
   });
   $('#yeargrid').innerHTML = o;
