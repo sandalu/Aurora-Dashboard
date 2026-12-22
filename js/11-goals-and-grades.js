@@ -295,7 +295,9 @@ function rowsForm(title, o, ok, extra, label) {
         v,
         rows
           .filter((r) => r.t.trim())
-          .map((r) => (r.s ? ((r.s.t = r.t.trim()), r.s) : { t: r.t.trim(), d: !!v.was })),
+          .map((r) =>
+            Object.assign(r.s || { d: !!v.was }, { t: r.t.trim() }, o.note ? { n: (r.n || '').trim() } : {}),
+          ),
         col,
       ),
     extra || [],
@@ -305,7 +307,7 @@ function rowsForm(title, o, ok, extra, label) {
       $('#gr').innerHTML = rows
         .map(
           (r, j) =>
-            `<div class="row" style="gap:6px;margin-bottom:8px"><input data-j="${j}" maxlength="60" aria-label="${w} ${j + 1}" placeholder="${esc((o.eg && o.eg[j]) || '')}" value="${esc(r.t)}" style="margin:0"><button type="button" class="x" data-r="${j}" aria-label="Remove ${w} ${j + 1}">&times;</button></div>`,
+            `<div class="row grw"><input data-j="${j}" maxlength="60" aria-label="${w} ${j + 1}" placeholder="${esc((o.eg && o.eg[j]) || '')}" value="${esc(r.t)}">${o.note ? `<input data-n="${j}" maxlength="120" aria-label="Note for ${w} ${j + 1}" placeholder="Note" value="${esc(r.n || '')}"><button type="button" class="x" data-u="${j}" aria-label="Move ${w} ${j + 1} up" ${j ? '' : 'disabled'}>&uarr;</button>` : ''}<button type="button" class="x" data-r="${j}" aria-label="Remove ${w} ${j + 1}">&times;</button></div>`,
         )
         .join('');
       if (f != null) $(`#gr [data-j="${f}"]`)?.focus();
@@ -319,10 +321,20 @@ function rowsForm(title, o, ok, extra, label) {
     };
   draw();
   cols();
-  $('#gr').oninput = (e) => (rows[e.target.dataset.j].t = e.target.value);
+  $('#gr').oninput = (e) => {
+    const { j, n } = e.target.dataset;
+    if (j) rows[j].t = e.target.value;
+    else rows[n].n = e.target.value;
+  };
   $('#gr').onclick = (e) => {
-    const b = e.target.closest('[data-r]');
-    if (b) {
+    const b = e.target.closest('[data-r]'),
+      u = e.target.closest('[data-u]');
+    if (u) {
+      const j = +u.dataset.u;
+      rows.splice(j - 1, 0, rows.splice(j, 1)[0]);
+      draw();
+      ($(`#gr [data-u="${j - 1}"]:not(:disabled)`) || $('#gr [data-u="1"]')).focus();
+    } else if (b) {
       rows.splice(+b.dataset.r, 1);
       draw();
     }

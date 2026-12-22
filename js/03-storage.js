@@ -11,7 +11,7 @@ const fresh = () => ({
   v: 1,
   name: '',
   city: null,
-  show: { roads: 0 },
+  show: { roads: 1 },
   id: 1,
   habits: [
     ['Drink water', '', '#5aa9e0', 'water'],
@@ -47,7 +47,7 @@ const fresh = () => ({
     ],
   },
   grades: [],
-  roads: { pr: Array(8).fill(0), phd: Array(8).fill(0) },
+  roads: [],
   pts: Array(11).fill(0),
   unis: [],
   prop: '',
@@ -94,6 +94,29 @@ function loadTypes(o) {
   for (const t of [TYPES[0], TYPES[3]]) if (!ok.some((x) => x.id == t.id)) ok.push({ ...t });
   return ok;
 }
+/* data saved before roads could be edited had two fixed ones, saved as lists of done stops */
+function loadRoads(old, shown) {
+  if (Array.isArray(old))
+    return old
+      .filter((r) => r && r.t && Array.isArray(r.s))
+      .map((r) => ({
+        t: String(r.t),
+        c: Math.abs(+r.c) || 0,
+        x: ROADS[r.x] ? r.x : '',
+        s: r.s.filter((s) => s && s.t).map((s) => ({ t: String(s.t), n: String(s.n || ''), d: !!s.d })),
+      }));
+  return ['pr', 'phd']
+    .filter((k) => shown || (old && old[k] && old[k].some(Boolean)))
+    .map((k) => {
+      const r = ROADS[k];
+      return {
+        t: r.t,
+        c: r.c,
+        x: r.x,
+        s: r.s.map(([t, n], i) => ({ t, n, d: !!(old && old[k] && old[k][i]) })),
+      };
+    });
+}
 function syncTypes() {
   for (const k in KIND) delete KIND[k];
   for (const t of S.types) {
@@ -105,7 +128,9 @@ const hoursFor = (k) => S.types.find((t) => t.id == k).h;
 function load(o) {
   const n = { ...fresh(), ...o };
   if (!('city' in o)) n.city = { n: 'Canberra', lat: -35.28, lon: 149.13 };
-  n.show = { roads: 'show' in o ? +!!(o.show && o.show.roads) : 1 };
+  const shown = 'show' in o ? +!!(o.show && o.show.roads) : 1;
+  n.show = { roads: Array.isArray(o.roads) ? shown : 1 };
+  n.roads = loadRoads(o.roads, shown);
   n.types = loadTypes(o);
   n.events = n.events.map((e) => (n.types.some((t) => t.id == e.kind) ? e : { ...e, kind: 'life' }));
   const flat = (l) =>

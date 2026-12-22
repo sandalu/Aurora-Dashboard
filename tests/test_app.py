@@ -173,3 +173,54 @@ def test_older_data_keeps_its_types_hours_and_events(page):
     assert page.evaluate("S.types.map(t => [t.n, t.h])") == [["Work", 24], ["Uni", 12], ["Gym", 5], ["Videos", 10], ["Life", 4]]
     assert page.evaluate("S.events[0].kind") == "video"
     assert page.evaluate("S.vids.length") == 1
+
+
+def test_roads_start_empty_and_can_come_from_a_template(page):
+    page.click("nav >> text=Roads")
+    assert page.evaluate("S.roads") == []
+    assert not page.is_visible("#ptf")
+    page.click("#roadlist [data-start=pr]")
+    page.click("#da .main")
+    assert page.locator("#roadlist .rs").count() == 8
+    assert page.is_visible("#ptf")
+    assert not page.is_visible("#prop")
+
+
+def test_make_edit_reorder_and_delete_a_road(page):
+    page.click("nav >> text=Roads")
+    page.click("#roadadd")
+    page.click("#rst [data-start='']")
+    page.fill("#db [name=t]", "Road to a marathon")
+    for i, stop in enumerate(["Run 5 km", "Run 10 km", "Race day"]):
+        page.fill(f"#gr [data-j='{i}']", stop)
+    page.fill("#gr [data-n='0']", "Go slowly")
+    page.click("#da .main")
+    assert "Go slowly" in page.inner_text(".nextup")
+    page.click("#roadlist .rs >> nth=0")
+    assert "Next: Run 10 km" in page.inner_text(".nextup")
+    page.click("#roadlist [data-road='0']")
+    page.click("#gr [data-u='2']")
+    page.click("#da .main")
+    page.reload()
+    assert page.evaluate("S.roads[0].s.map(s => [s.t, s.d])") == [
+        ["Run 5 km", True],
+        ["Race day", False],
+        ["Run 10 km", False],
+    ]
+    page.click("nav >> text=Roads")
+    page.click("#roadlist [data-road='0']")
+    page.click("#da >> text=Delete road")
+    page.click("#da >> text=Delete road")
+    assert page.evaluate("S.roads") == []
+
+
+def test_older_roads_keep_their_progress(page):
+    page.evaluate(
+        """() => { const o = JSON.parse(JSON.stringify(S));
+        o.show = { roads: 1 }; o.pts = [1]; o.prop = 'My idea';
+        o.roads = { pr: [1,1,0,0,0,0,0,0], phd: [1,0,0,0,0,0,0,0] };
+        S = load(o); all(); }"""
+    )
+    roads = page.evaluate("S.roads.map(r => [r.t, r.s.filter(s => s.d).length, r.s.length])")
+    assert roads == [["Road to PR", 2, 8], ["Road to PhD", 1, 8]]
+    assert page.evaluate("S.prop") == "My idea"

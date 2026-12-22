@@ -1,104 +1,151 @@
 /* ---------- roads ---------- */
-const ROAD = {
-  pr: [
-    ['Finish', 'your degree'],
-    ['English', 'test'],
-    ['Graduate visa', '(485)'],
-    ['Skills', 'assessment'],
-    ['Skilled job', 'in Australia'],
-    ['Points and', 'EOI'],
-    ['State nomination', 'invite'],
-    ['PR', 'granted'],
-  ],
-  phd: [
-    ['Pick your', 'field'],
-    ['Read 10', 'papers'],
-    ['Research', 'experience'],
-    ['Email', 'supervisors'],
-    ['Two page', 'proposal'],
-    ['Two', 'referees'],
-    ['Apply with', 'scholarship'],
-    ['Start', 'your PhD'],
-  ],
+const roadFrom = (k, done = []) => {
+  const r = ROADS[k];
+  return { t: r.t, c: r.c, x: r.x || '', s: r.s.map(([t, n], i) => ({ t, n, d: !!done[i] })) };
 };
-const TIP = {
-  pr: [
-    'Your degree is the base for the graduate visa and your points.',
-    'A higher English score is the quickest way to add points, up to 20.',
-    'Apply within 6 months of finishing your course.',
-    'The assessing body depends on the occupation you choose.',
-    'Some states look at how long you have lived and worked there.',
-    '65 points is the minimum. Real invitations often need more.',
-    'Each state and territory has its own rules and invites.',
-    'You made it.',
-  ],
-  phd: [
-    'Choose something you would enjoy reading about for years.',
-    'Look for the question nobody has answered yet.',
-    'Ask about a research project unit. Scholarships favour research experience.',
-    'Contact them well before the closing date.',
-    'Ask the supervisor what length and format they want.',
-    'Ask lecturers who know your work.',
-    'Check the closing date on the university site.',
-    'Your PhD begins here.',
-  ],
-};
-const RP = 'M34 235C170 235 180 95 310 95S440 250 565 250S695 95 820 95S960 235 1086 235';
-function road(k) {
-  const c = k == 'pr' ? 'var(--gold)' : 'var(--teal)',
-    id = '#road_' + k,
-    p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  p.setAttribute('d', RP);
-  const L = p.getTotalLength(),
-    at = (i) => p.getPointAtLength(L * (0.05 + (i * 0.9) / 7)),
-    nx = S.roads[k].findIndex((x) => !x),
-    n = nx < 0 ? 8 : nx,
-    pt = p.getPointAtLength(L * (n > 7 ? 0.98 : Math.max(0.008, 0.05 + (n * 0.9) / 7 - 0.062)));
-  put(
-    id,
-    `<path d="${RP}" fill="none" stroke="var(--track)" stroke-width="42" stroke-linecap="round"/>${n ? `<path d="${RP}" fill="none" stroke="${c}" stroke-width="42" stroke-linecap="round" stroke-dasharray="${L * (0.05 + ((n - 1) * 0.9) / 7)} ${L}" opacity=".55"/>` : ''}<path d="${RP}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="14 14" opacity=".55"/>` +
-      ROAD[k]
-        .map((s, i) => {
-          const q = at(i),
-            up = q.y < 172,
-            y = up ? q.y - 60 : q.y + 52;
-          return `<g class="rs" tabindex="0" role="checkbox" aria-checked="${!!S.roads[k][i]}" aria-label="${s.join(' ')}" data-k="${k}${i}"><rect x="${q.x - 62}" y="${up ? q.y - 76 : q.y - 20}" width="124" height="100" fill="transparent"/><circle cx="${q.x}" cy="${q.y}" r="17" fill="${S.roads[k][i] ? c : 'var(--node)'}" stroke="${c}" stroke-width="4"/>${S.roads[k][i] ? `<path d="M${q.x - 7} ${q.y}l5 6 9 -11" fill="none" stroke="var(--ongold)" stroke-width="3.5"/>` : `<text x="${q.x}" y="${q.y + 5}" style="font-weight:700">${i + 1}</text>`}<text x="${q.x}" y="${y}">${s[0]}</text><text x="${q.x}" y="${y + 18}">${s[1]}</text></g>`;
-        })
-        .join('') +
-      `<g transform="translate(${pt.x} ${pt.y})"><path d="M0 -4C-16 -22 -11 -38 0 -38S16 -22 0 -4Z" fill="var(--ink)"/><circle cy="-25" r="5" fill="var(--ground)"/></g>`,
-  );
-  $('#next_' + k).innerHTML =
-    n > 7
-      ? '<b>Road complete</b>'
-      : `<b>Next: ${ROAD[k][n].join(' ')}</b><span class="soft">${TIP[k][n]}</span>`;
-  $('#cnt_' + k).textContent = `${S.roads[k].filter(Boolean).length} of 8 done`;
-}
-['pr', 'phd'].forEach((k) => {
-  const f = (e) => {
-      const g = e.target.closest('.rs');
-      if (g) {
-        const i = +g.dataset.k.slice(-1);
-        S.roads[k][i] ^= 1;
-        save();
-        road(k);
-      }
+/* the road is a wave with one stop on every top and bottom, so labels always have room */
+function drawRoad(r, ri) {
+  const n = r.s.length,
+    w = Math.max(1120, n * 140),
+    col = PAL[r.c % PAL.length],
+    a = n > 1 ? 86 : w / 2,
+    gap = n > 1 ? (w - 172) / (n - 1) : 1,
+    y = (x) => (n > 1 ? 170 + 46 * Math.cos((Math.PI * (x - a)) / gap) : 170),
+    line = (x1, x2) => {
+      let p = '';
+      for (let x = x1; x < x2; x += 6) p += `${p ? 'L' : 'M'}${x.toFixed(1)} ${y(x).toFixed(1)}`;
+      return p + `L${x2} ${y(x2).toFixed(1)}`;
     },
-    s = $('#road_' + k);
-  s.onclick = f;
-  s.onkeydown = (e) => {
-    if (e.key == 'Enter' || e.key == ' ') {
-      e.preventDefault();
-      f(e);
-    }
-  };
-});
-const drawRoads = () => {
-  road('pr');
-  road('phd');
+    nx = r.s.findIndex((s) => !s.d),
+    k = nx < 0 ? n : nx,
+    full = line(30, w - 30),
+    px = k >= n ? w - 40 : Math.max(38, a + gap * k - Math.min(52, gap * 0.4));
+  const stops = r.s
+    .map((s, i) => {
+      const x = a + gap * i,
+        cy = y(x),
+        up = i % 2 == 1,
+        l = wrap(s.t, 16),
+        ty = up ? cy - 40 - (l.length - 1) * 18 : cy + 46;
+      return `<g class="rs" tabindex="0" role="checkbox" aria-checked="${!!s.d}" aria-label="${esc(s.t)}" data-k="${ri}_${i}"><title>${esc(s.t)}</title><rect x="${x - 64}" y="${up ? ty - 14 : cy - 20}" width="128" height="${64 + l.length * 18}" fill="transparent"/><circle cx="${x}" cy="${cy}" r="17" fill="${s.d ? col : 'var(--node)'}" stroke="${col}" stroke-width="4"/>${s.d ? `<path d="M${x - 7} ${cy}l5 6 9 -11" fill="none" stroke="#0a1024" stroke-width="3.5"/>` : `<text x="${x}" y="${cy + 5}" style="font-weight:700">${i + 1}</text>`}${l.map((t, j) => `<text x="${x}" y="${ty + j * 18}">${esc(t)}</text>`).join('')}</g>`;
+    })
+    .join('');
+  return `<section class="c big" style="grid-column:1/-1"><header><h2>${esc(r.t)}</h2><span class="row"><span class="soft sm">${n ? `${r.s.filter((s) => s.d).length} of ${n} done` : ''}</span><button class="btn" data-road="${ri}" aria-label="Edit ${esc(r.t)}">Edit</button></span></header>${
+    n
+      ? `<div class="nextup">${k >= n ? '<b>Road complete. Well done!</b>' : `<b>Next: ${esc(r.s[k].t)}</b><span class="soft">${esc(r.s[k].n)}</span>`}</div><div class="roadw"><svg viewBox="0 28 ${w} 284" style="min-width:${Math.round(w * 0.8)}px"><path d="${full}" fill="none" stroke="var(--track)" stroke-width="42" stroke-linecap="round"/>${k ? `<path d="${line(30, a + gap * (k - 1) + 0.1)}" fill="none" stroke="${col}" stroke-width="42" stroke-linecap="round" opacity=".5"/>` : ''}<path d="${full}" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-dasharray="14 14" opacity=".55"/>${stops}<g transform="translate(${px} ${y(px)})" pointer-events="none"><path d="M0 -4C-16 -22 -11 -38 0 -38S16 -22 0 -4Z" fill="var(--ink)"/><circle cy="-25" r="5" fill="var(--ground)"/></g></svg></div>`
+      : '<p class="empty">This road has no stops yet. Press Edit to add some.</p>'
+  }</section>`;
+}
+function drawRoads() {
+  const at = $$('#roadlist .roadw').map((e) => e.scrollLeft);
+  put(
+    '#roadlist',
+    S.roads.map(drawRoad).join('') ||
+      `<section class="c big" style="grid-column:1/-1"><h2 style="margin-bottom:6px">Where do you want to go?</h2><p class="soft" style="margin-bottom:14px">A road is a big goal with stops you reach in order. Start from one of these and change anything you like.</p><div class="chips">${startChips()}</div></section>`,
+  );
+  $$('#roadlist .roadw').forEach((e, i) => (e.scrollLeft = at[i] || 0));
+  $$('#roads [data-x]').forEach((c) => (c.hidden = !S.roads.some((r) => r.x == c.dataset.x)));
   $$('#ptf select').forEach((s, i) => (s.value = S.pts[i] || 0));
   pts();
-  $('#prop').value = S.prop;
+  if (document.activeElement != $('#prop')) $('#prop').value = S.prop;
   words();
+  drawUnis();
+}
+const startChips = () =>
+  Object.entries(ROADS)
+    .map(([k, r]) => `<button type="button" data-start="${k}">${r.name}</button>`)
+    .join('') + '<button type="button" data-start="">Blank road</button>';
+function flipStop(k) {
+  const [ri, i] = k.split('_'),
+    r = S.roads[ri],
+    s = r.s[i];
+  s.d = !s.d;
+  save();
+  drawRoads();
+  toast(
+    !s.d
+      ? `${s.t} is not done now.`
+      : r.s.every((x) => x.d)
+        ? `${r.t} is complete. Well done!`
+        : `${s.t} is done.`,
+    () => {
+      s.d = !s.d;
+      drawRoads();
+    },
+  );
+}
+function roadForm(r, from) {
+  const n = !r,
+    base =
+      r ||
+      (from
+        ? roadFrom(from)
+        : { t: '', c: S.roads.length, x: '', s: ['', '', ''].map((t) => ({ t, n: '' })) });
+  rowsForm(
+    n ? 'New road' : 'Edit road',
+    {
+      name: base.t,
+      label: 'Name of the road',
+      ph: 'Like Road to my first marathon',
+      head: 'Stops, in order. The note shows when that stop is next.',
+      word: 'stop',
+      note: true,
+      eg: ['First stop', 'Second stop', 'Third stop'],
+      rows: base.s.map((s) => ({ t: s.t, n: s.n || '', ...(n ? {} : { s }) })),
+      col: base.c % PAL.length,
+    },
+    (v, s, col) => {
+      if (!v.t) return 'Give your road a name.';
+      if (!s.length) return 'Add at least one stop.';
+      if (n) S.roads.push({ t: v.t, c: col, x: base.x, s });
+      else Object.assign(r, { t: v.t, c: col, s });
+      save();
+      drawRoads();
+    },
+    n
+      ? []
+      : [
+          twice('road', () => {
+            S.roads.splice(S.roads.indexOf(r), 1);
+            save();
+            drawRoads();
+          }),
+        ],
+    n ? 'Add road' : 'Update',
+  );
+}
+$('#roadadd').onclick = () => {
+  ask(
+    'New road',
+    [
+      {
+        html: `<p class="soft" style="margin-bottom:12px">Start from a ready made road, or a blank one.</p><div class="chips" id="rst" style="margin-bottom:14px">${startChips()}</div>`,
+      },
+    ],
+    () => {},
+    [],
+    'Close',
+  );
+  $('#da [data-x=c]').hidden = true;
+};
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-start]');
+  if (!b) return;
+  if ($('#dlg').open) $('#dlg').close();
+  roadForm(null, b.dataset.start);
+});
+$('#roadlist').onclick = (e) => {
+  const b = e.target.closest('[data-road]'),
+    g = e.target.closest('.rs');
+  if (b) roadForm(S.roads[b.dataset.road]);
+  else if (g) flipStop(g.dataset.k);
+};
+$('#roadlist').onkeydown = (e) => {
+  const g = e.target.closest('.rs');
+  if (g && (e.key == 'Enter' || e.key == ' ')) {
+    e.preventDefault();
+    flipStop(g.dataset.k);
+  }
 };
 const PT = [
   [

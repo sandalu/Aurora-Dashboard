@@ -8,7 +8,7 @@ function settings() {
       { k: 'city', l: 'City for the weather', v: S.city?.n || '', a: 'maxlength="40"' },
       {
         k: 'sr',
-        l: 'Show the Roads screen, for permanent residency in Australia and a PhD',
+        l: 'Show the Roads screen',
         type: 'checkbox',
         v: !!S.show.roads,
       },

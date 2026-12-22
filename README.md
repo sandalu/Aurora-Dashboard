@@ -13,6 +13,7 @@ It runs in the browser with no account and no server. Your data never leaves you
 | **Today** | Plan, habits with streaks, water in ml, sleep, gym sets, focus timer, mood, live weather |
 | **Week** | Drag and drop calendar with your own event types, repeating events, longer or cancelled shifts, sick days, pay for each job |
 | **Goals** | A goal tree with sub goals and steps, linked to a grades tracker |
+| **Roads** | Big goals as a road with stops, built by you or started from a template |
 | **Year** | Every day of the year in one picture, with a replay |
 
 Some details I care about:
@@ -25,6 +26,8 @@ Some details I care about:
 | Week | Goals |
 | --- | --- |
 | ![Week](docs/week.png) | ![Goals](docs/goals.png) |
+
+![Roads](docs/roads.png)
 
 ## Run it
 

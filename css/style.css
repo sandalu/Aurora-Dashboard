@@ -1919,3 +1919,32 @@ dialog .tyr input[type='color'] {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+#roadlist {
+  display: contents;
+}
+.grw {
+  gap: 6px;
+  margin-bottom: 8px;
+}
+.grw input {
+  margin: 0;
+  min-width: 0;
+}
+.grw .x:disabled {
+  opacity: 0.25;
+}
+
+@media (max-width: 560px) {
+  .grw:has([data-n]) {
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .grw:has([data-n]) [data-j] {
+    flex: 1 1 calc(100% - 100px);
+  }
+  .grw [data-n] {
+    order: 1;
+    flex: 1 0 100%;
+  }
+}

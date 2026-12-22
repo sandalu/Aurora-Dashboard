@@ -355,17 +355,13 @@
         </div>
       </div>
       <div class="screen" id="roads" hidden>
-        <div class="pagehead"><h1>Your two roads</h1></div>
+        <div class="pagehead row">
+          <h1 class="grow">Your roads</h1>
+          <button class="btn" id="roadadd">New road</button>
+        </div>
         <div class="grid">
-          <section class="c big">
-            <header>
-              <h2>Road to PR</h2>
-              <span class="soft sm" id="cnt_pr"></span>
-            </header>
-            <div class="nextup" id="next_pr"></div>
-            <div class="roadw"><svg id="road_pr" viewBox="0 0 1120 330"></svg></div>
-          </section>
-          <section class="c big">
+          <div id="roadlist"></div>
+          <section data-x="pr" class="c big">
             <header>
               <h2>Points check</h2>
               <span class="soft sm">For the 189, 190 and 491 visas</span>
@@ -383,15 +379,8 @@
               migration agent.
             </p>
           </section>
-          <section class="c big">
-            <header>
-              <h2>Road to PhD</h2>
-              <span class="soft sm" id="cnt_phd"></span>
-            </header>
-            <div class="nextup" id="next_phd"></div>
-            <div class="roadw"><svg id="road_phd" viewBox="0 0 1120 330"></svg></div>
-          </section>
-          <section class="c" style="--s: 5">
+
+          <section data-x="phd" class="c" style="--s: 5">
             <header>
               <h2>Universities and supervisors</h2>
               <button class="lnk" id="uadd">Add</button>
@@ -399,7 +388,7 @@
             <div id="unis"></div>
             <p class="soft sm" style="margin-top: 8px">Tap a status to move it forward.</p>
           </section>
-          <section class="c" style="--s: 7">
+          <section data-x="phd" class="c" style="--s: 7">
             <header><h2>Proposal draft</h2></header>
             <textarea
               id="prop"
@@ -456,6 +445,7 @@
     <div class="tip" id="tip" hidden></div>
     <script src="js/01-helpers.js"></script>
     <script src="js/02-dates.js"></script>
+    <script src="js/02b-road-templates.js"></script>
     <script src="js/03-storage.js"></script>
     <script src="js/04-dialog.js"></script>
     <script src="js/05-events.js"></script>
