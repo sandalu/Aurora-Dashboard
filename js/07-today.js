@@ -58,6 +58,15 @@ function drawToday() {
         )
         .join(''),
   );
+  const bill = S.bills.filter((b) => b.next <= TODAY + 1);
+  $('#plan').insertAdjacentHTML(
+    'afterbegin',
+    bill
+      .map(
+        (b) => `<div class="duel"><b>Bill due ${inDays(b.next - TODAY)}</b> ${esc(b.t)}, ${cents(b.a)}</div>`,
+      )
+      .join(''),
+  );
   const tot = ht + t.length,
     p = Math.round(((hc + pd) / tot) * 100),
     C = 2 * Math.PI * 62;
@@ -105,11 +114,18 @@ onForm('#todoadd', (v) => S.todos.push({ id: nid(), t: v, done: false }));
 $('#sort').onclick = () => {
   let a = 0,
     b = 0,
-    c = 0;
+    c = 0,
+    m = 0;
   $('#dump')
     .value.split('\n')
     .filter((l) => l.trim())
     .forEach((l) => {
+      const cost = parseSpend(l);
+      if (cost) {
+        S.spend.push({ id: nid(), ...cost });
+        m++;
+        return;
+      }
       const p = parse(l);
       if (p.day == null && p.time == null) {
         S.todos.push({ id: nid(), t: p.t, done: false });
@@ -120,9 +136,9 @@ $('#sort').onclick = () => {
       }
     });
   $('#sorted').textContent =
-    a + b + c
+    a + b + c + m
       ? 'Sorted: ' +
-        [a && a + ' to today', b && b + ' to your calendar', c && c + ' to your list']
+        [a && a + ' to today', b && b + ' to your calendar', m && m + ' to Money', c && c + ' to your list']
           .filter(Boolean)
           .join(', ') +
         '.'

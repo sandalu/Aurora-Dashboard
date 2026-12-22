@@ -103,7 +103,7 @@ def test_cancel_in_edit_mode_restores_the_map(page):
     before = page.evaluate("JSON.stringify(S.goals)")
     page.click("#medit")
     page.click("#map [data-k=a0]")
-    page.fill("[name=t]", "Extra")
+    page.fill("#db [name=t]", "Extra")
     page.click("#da .main")
     page.click("#mcancel")
     page.click("#mcancel")
@@ -313,7 +313,7 @@ def test_opening_plays_and_a_finished_to_do_leaves_the_list(page):
     page.fill("#todoadd input", "Buy flowers")
     page.press("#todoadd input", "Enter")
     page.click("#todo .tick")
-    assert page.evaluate("sparks.length") > 20
+    page.wait_for_function("sparks.length > 20")
     assert page.locator("#todo .tick").count() == 0
     page.click("#tdone")
     assert page.locator("#todo .tick").count() == 1
@@ -326,3 +326,51 @@ def test_no_motion_when_it_is_turned_off(page):
     page.evaluate("S.motion = 'off'; all()")
     page.reload()
     assert page.locator("#open").count() == 0
+
+
+def test_expenses_budget_and_undo(page):
+    page.fill("#dump", "$12.50 lunch\ngroceries $80 yesterday\nbuy flowers")
+    page.click("#sort")
+    assert page.evaluate("S.spend.map(x => [x.t, x.a, x.cat])") == [["Lunch", 12.5, "food"], ["Groceries", 80, "food"]]
+    assert page.evaluate("S.todos.length") == 1
+    page.click("nav >> text=Money")
+    page.fill("#madd [name=a]", "30")
+    page.fill("#madd [name=t]", "Fuel")
+    page.click("#madd .main")
+    assert page.evaluate("S.spend.at(-1).cat") == "move"
+    page.click("#mbudget")
+    page.fill("#bg2 [data-i='0'] [data-f=b]", "50")
+    page.click("#da .main")
+    assert "$42.50 over" in page.inner_text("#mcats")
+    page.click("#mlist .mrow >> nth=0")
+    page.click("#da >> text=Delete")
+    page.click("#toast button")
+    assert page.evaluate("S.spend.length") == 3
+
+
+def test_pay_joins_the_budget_and_can_be_confirmed(page):
+    page.evaluate("""() => { Object.assign(S.jobs[0], { n: 'Cafe', a: 30, brk: 0, next: iso(TODAY) });
+      const m = wkOf(TODAY) * 7;
+      S.events.push({ id: nid(), day: m - 3, start: 9, dur: 4, title: 'Cafe', kind: 'shift', job: 1, done: true });
+      all(); }""")
+    page.click("nav >> text=Money")
+    assert "$120" in page.inner_text("#min")
+    page.click("#min [data-key]")
+    page.fill("#db [name=a]", "104.40")
+    page.click("#da .main")
+    assert "confirmed" in page.inner_text("#min")
+    page.reload()
+    assert page.evaluate("inFor(...span2(my, mm))") == 104.4
+
+
+def test_a_paid_bill_becomes_an_expense_and_moves_on(page):
+    page.click("nav >> text=Money")
+    page.click("#mbilladd")
+    page.fill("#db [name=t]", "Rent")
+    page.fill("#db [name=a]", "450")
+    page.fill("#db [name=d]", "2027-01-31")
+    page.click("#da .main")
+    page.click("#mbills [data-pay]")
+    assert page.evaluate("[S.spend[0].a, iso(S.bills[0].next)]") == [450, "2027-02-28"]
+    page.click("#mbills [data-pay]")
+    assert page.evaluate("iso(S.bills[0].next)") == "2027-03-31"

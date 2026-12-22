@@ -13,6 +13,7 @@ const SC = [
     'Goals',
     '<circle cx="12" cy="12" r="3.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="17" cy="19" r="2"/><path d="M6.5 6.5l3 3M17.3 7.2l-2.6 2.4M16 17.3l-2.2-2.6"/>',
   ],
+  ['money', 'Money', '<rect x="3.5" y="6" width="17" height="13" rx="3"/><path d="M3.5 10h17M15 14.5h2"/>'],
   ['roads', 'Roads', '<path d="M8 21L10.5 3M16 21L13.5 3M12 5v2M12 11v2M12 17v2"/>'],
   [
     'year',
@@ -66,6 +67,7 @@ function all() {
   drawLines();
   drawWeek();
   drawGoals();
+  drawMoney();
   drawYear();
   drawRoads();
 }

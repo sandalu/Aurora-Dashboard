@@ -65,7 +65,11 @@ function drawWeek() {
     ([k, h]) =>
       `<div class="hrow" style="grid-template-columns:80px 1fr 120px"><span class="cutt">${esc(KIND[k])}</span><div class="bar"><i style="width:${(h / mx) * 100}%;background:var(--${k})"></i></div><span class="num sm">${n1(h)} of ${hoursFor(k)} h</span></div>`,
   ).join('');
-  drawPay();
+  const sum = S.events
+    .filter((e) => e.kind == 'shift' && e.day >= ds[0] && e.day <= ds[6])
+    .reduce((t, e) => t + payFor(e).m, 0);
+  $('#wpay').hidden = !sum;
+  $('#wpay').textContent = `${money(sum)} pay this week`;
   drawReview();
 }
 $('#wprev').onclick = () => {
@@ -318,9 +322,9 @@ function payFor(e) {
 }
 const money = (x) => '$' + x.toLocaleString('en-AU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 function drawPay() {
-  const sh = (a, b, j) =>
+  const sh = (a, b) =>
       S.events
-        .filter((e) => e.kind == 'shift' && e.day >= a && e.day <= b && (!j || jobOf(e) == j))
+        .filter((e) => e.kind == 'shift' && e.day >= a && e.day <= b)
         .sort((x, y) => x.day - y.day || x.start - y.start),
     sum = (l) =>
       l.reduce(
@@ -330,7 +334,7 @@ function drawPay() {
         },
         [0, 0],
       ),
-    w = sh(wk * 7, wk * 7 + 6),
+    w = sh(pwk * 7, pwk * 7 + 6),
     t = sum(w),
     many = S.jobs.length > 1,
     sd = (d) => fmt(d, { day: 'numeric', month: 'short' });
@@ -342,19 +346,17 @@ function drawPay() {
             return `<div class="job">${top}<p class="empty">Tap Edit to add your hourly rate.</p></div>`;
           if (!j.next)
             return `<div class="job">${top}<p class="empty">Tap Edit and choose your next pay day to start the countdown.</p></div>`;
-          const ev = +j.every || 14;
-          let n = fromIso(j.next);
-          while (n < TODAY) n += ev;
-          const end = n - 1 - wd(n),
-            l = sum(sh(end - ev + 1, end, j)),
+          const ev = +j.every || 14,
+            n = nextPay(j),
+            r = payRun(j, n),
             left = n - TODAY;
-          return `<div class="job">${top}<div class="big1 num" style="margin-top:4px">${money(l[1])}</div><p style="margin:8px 0 10px">expected on ${long(n)}, from ${n1(l[0])} paid hours between ${sd(end - ev + 1)} and ${sd(end)}</p><b>${left == 0 ? 'Pay day is today' : left == 1 ? '1 day to pay day' : left + ' days to pay day'}</b><div class="bar" style="margin-top:8px"><i style="width:${((ev - Math.min(ev, left)) / ev) * 100}%"></i></div></div>`;
+          return `<div class="job">${top}<div class="big1 num" style="margin-top:4px">${money(r.m)}</div><p style="margin:8px 0 10px">expected on ${long(n)}, from ${n1(r.h)} paid hours between ${sd(r.from)} and ${sd(r.to)}</p><b>${left == 0 ? 'Pay day is today' : left == 1 ? '1 day to pay day' : left + ' days to pay day'}</b><div class="bar" style="margin-top:8px"><i style="width:${((ev - Math.min(ev, left)) / ev) * 100}%"></i></div></div>`;
         })
         .join('') || '<p class="empty">Add a job to track its pay.</p>',
     past = S.jobs.filter((j) => j.off);
   $('#pay').innerHTML =
     o +
-    `<div class="two"><b>Week on screen, ${n1(t[0])} paid hours</b><b class="num">${money(t[1])}</b></div>` +
+    `<div class="two"><span class="row" style="gap:4px"><button class="x" data-pw="-1" aria-label="Previous week">&lsaquo;</button><b>${pwk == wkOf(TODAY) ? 'This week' : `Week of ${sd(pwk * 7)}`}, ${n1(t[0])} paid hours</b><button class="x" data-pw="1" aria-label="Next week">&rsaquo;</button></span><b class="num">${money(t[1])}</b></div>` +
     (w
       .map(
         (e) =>
@@ -470,6 +472,11 @@ function editJob(j) {
 }
 $('#pedit').onclick = () => editJob();
 $('#pay').onclick = (e) => {
+  const w = e.target.closest('[data-pw]');
+  if (w) {
+    pwk += +w.dataset.pw;
+    return drawPay();
+  }
   const b = e.target.closest('[data-job]');
   b && editJob(S.jobs.find((j) => j.id == b.dataset.job));
 };

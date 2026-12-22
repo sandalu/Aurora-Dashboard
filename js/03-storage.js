@@ -68,6 +68,19 @@ const fresh = () => ({
   },
   gl: 1,
   pass: 50,
+  cats: [
+    ['food', 'Food', '#338ced'],
+    ['home', 'Home and bills', '#e76624'],
+    ['move', 'Transport', '#00a888'],
+    ['fun', 'Fun', '#d28e05'],
+    ['health', 'Health', '#e24d8b'],
+    ['study', 'Study', '#0aac23'],
+    ['other', 'Other', '#9887ef'],
+  ].map((c) => ({ id: c[0], n: c[1], c: c[2], b: '' })),
+  spend: [], // expenses
+  income: [], // money that is not pay from shifts
+  bills: [],
+  paid: {}, // what arrived for a pay day, by job and day
   jobs: [{ id: 1, n: 'My job', a: 0, b: '', sun: '', from: 24, brk: 0, next: '', every: 14 }],
 });
 const DEG = /master|bachelor|degree|diploma|universit|\buni\b/i;
