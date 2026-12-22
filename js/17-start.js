@@ -51,6 +51,9 @@ function slideNav() {
   h.style.cssText = `width:${b.offsetWidth}px;height:${b.offsetHeight}px;transform:translate(${b.offsetLeft}px,${b.offsetTop}px)`;
 }
 addEventListener('resize', slideNav);
+addEventListener('scroll', () => document.body.style.setProperty('--sc', Math.min(1, scrollY / 1600)), {
+  passive: true,
+});
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]');
   b && go(b.dataset.go);
@@ -78,10 +81,13 @@ function all() {
   drawYear();
   drawRoads();
   drawOverview();
+  drawVision();
+  drawBack();
   drawTitles();
 }
 wear(S.theme);
 art();
+drawLand();
 all();
 drawGrades();
 drawRoads();
@@ -90,6 +96,7 @@ drawSky();
 getWx();
 go('today');
 setInterval(getWx, 1800000);
+startVision();
 opening(() => {
   slideNav();
   if (!raw) welcome();
@@ -98,6 +105,7 @@ const tickOver = () => {
   if (today() != TODAY) {
     if (!ft && !$('#dlg').open) location.reload();
   } else {
+    if (S.theme == 'auto' && document.body.dataset.theme != CLOCK[partName(sceneNow())]) wear('auto');
     drawToday();
     if (!dg) drawWeek();
   }

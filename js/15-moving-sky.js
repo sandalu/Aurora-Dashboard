@@ -59,6 +59,7 @@ function still() {
   glow = count(TODAY) / total(TODAY);
   paintHero(clk);
   paintPage(clk);
+  paintAir(clk, 0);
 }
 function loop(now) {
   if (motion() == 'off') {
@@ -74,6 +75,7 @@ function loop(now) {
   for (let i = 0; i < 12; i++) lvl[i] += (aim(i) - lvl[i]) * Math.min(1, dt * 2);
   glow += (count(TODAY) / total(TODAY) - glow) * Math.min(1, dt * 1.5);
   paintPage(clk);
+  paintAir(clk, dt);
   if (!$('#today').hidden && scrollY < 470) paintHero(clk, dt);
 }
 function kick() {

@@ -454,3 +454,36 @@ def test_picture_keeps_moving(page):
     before = page.evaluate(shot)
     page.wait_for_timeout(400)
     assert page.evaluate(shot) != before
+
+
+PIXEL = bytes.fromhex(
+    "89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c63f8cfc0f01f00050001ff89993d1d0000000049454e44ae426082"
+)
+
+
+def test_vision_board_keeps_photos_and_words(page):
+    page.click("nav >> text=Overview")
+    page.set_input_files("#vfile", {"name": "lake.png", "mimeType": "image/png", "buffer": PIXEL})
+    page.wait_for_function("V.length == 1")
+    page.click("#vwords")
+    page.fill("#db [name=t]", "A small house near the lake")
+    page.select_option("#db [name=g]", "Save money")
+    page.click("#da .main")
+    page.wait_for_function("V.length == 2")
+    page.click("#vback")
+    page.reload()
+    page.wait_for_function("V.length == 2 && $('#board img')")
+    page.click("nav >> text=Overview")
+    assert page.locator("#vb img").count() == 1
+    assert "Save money, 0%" in page.inner_text("#vb")
+    page.click("#vb .vw")
+    page.click("#da >> text=Delete")
+    page.wait_for_function("V.length == 1")
+    page.click("#toast button")
+    page.wait_for_function("V.length == 2")
+
+
+def test_new_people_get_colours_that_follow_the_clock(page):
+    assert page.evaluate("[S.theme, document.body.dataset.theme]") == ["auto", "mint"]
+    page.evaluate("S.sky = { t: 'night' }; wear('auto')")
+    assert page.evaluate("document.body.dataset.theme") == "aurora"

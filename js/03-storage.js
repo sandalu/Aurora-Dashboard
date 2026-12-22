@@ -25,6 +25,8 @@ const fresh = () => ({
   ].map((h, i) => ({ id: i, i, n: h[0], sub: h[1], c: h[2], a: h[3] || '' })),
   hid: 8, // id for the next habit. Ids are never used twice, because the log is kept by id
   oldh: [], // removed habits, so past days keep their colour in the year picture
+  back: 'land', // what shows behind the cards: land, sky or board
+  theme: 'auto',
   hide: [], // cards the person does not want on Today
   log: {},
   events: [],
@@ -150,6 +152,7 @@ function load(o) {
   n.types = loadTypes(o);
   n.habits = o.habits.map((h, i) => ({ ...h, id: h.id ?? i, i: h.i ?? i % 8 }));
   n.oldh = Array.isArray(o.oldh) ? o.oldh : [];
+  if (!o.theme) n.theme = 'aurora';
   n.hide = Array.isArray(o.hide) ? o.hide : [];
   n.hid = Math.max(+o.hid || 8, ...[...n.habits, ...n.oldh].map((h) => h.id + 1));
   n.events = n.events.map((e) => (n.types.some((t) => t.id == e.kind) ? e : { ...e, kind: 'life' }));

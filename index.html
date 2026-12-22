@@ -16,7 +16,10 @@
   </head>
   <body data-look="aurora">
     <canvas id="bg" width="128" height="72" aria-hidden="true"></canvas>
+    <div id="land" aria-hidden="true"></div>
+    <div id="board" aria-hidden="true"></div>
     <div id="stars" aria-hidden="true"></div>
+    <canvas id="drift" aria-hidden="true"></canvas>
     <nav class="nav" aria-label="Screens"></nav>
     <div id="open" aria-hidden="true">
       <div></div>
@@ -267,6 +270,17 @@
               <b class="num" id="oenn"></b>
             </header>
             <div id="oen"></div>
+          </section>
+          <section class="c big" id="vcard">
+            <header>
+              <h2>Vision board</h2>
+              <span class="row"
+                ><button class="lnk" id="vback" hidden></button
+                ><button class="btn" id="vwords">Add words</button
+                ><button class="btn main" id="vadd">Add photos</button></span
+              >
+            </header>
+            <div id="vb"></div>
           </section>
           <section class="c" style="--s: 7">
             <header>
@@ -572,6 +586,14 @@
       </form>
     </dialog>
     <input type="file" id="imp" accept="application/json,.json" hidden aria-label="Backup file" />
+    <input
+      type="file"
+      id="vfile"
+      accept="image/*"
+      multiple
+      hidden
+      aria-label="Photos for your vision board"
+    />
     <div id="play" hidden role="dialog" aria-label="Year replay">
       <div id="pm"></div>
       <div id="pg"></div>
@@ -595,6 +617,7 @@
     <script src="js/13-roads.js"></script>
     <script src="js/14-year.js"></script>
     <script src="js/14b-overview.js"></script>
+    <script src="js/14c-vision.js"></script>
     <script src="js/15a-themes.js"></script>
     <script src="js/15-moving-sky.js"></script>
     <script src="js/15c-scene.js"></script>

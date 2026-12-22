@@ -15,8 +15,13 @@ It runs in the browser with no account and no server. Your data never leaves you
 | **Week** | Drag and drop calendar and a month view, with your own event types, repeating events, longer or cancelled shifts, sick days |
 | **Money** | Expenses and a monthly budget, bills, and pay worked out from your shifts, all in one place |
 | **Goals** | A goal tree with sub goals and steps, linked to a grades tracker |
+| **Vision board** | Your photos and words, linked to goals. They can also be the background |
 | **Roads** | Big goals as a road with stops, built by you or started from a template |
 | **Year** | Every day of the year in one picture, with a replay |
+
+The picture on Today follows the real time, season and weather:
+
+![Four seasons](docs/seasons.png)
 
 Some details I care about:
 
@@ -25,7 +30,7 @@ Some details I care about:
 * Type `$12 lunch` and it becomes an expense in the right category.
 * A goal like *Gym 3 times a week* can fill by itself from your habits.
 * The picture on Today follows the clock, the four seasons and your weather. Press *Play the day* to watch a year go by.
-* Six colour themes, dark and light.
+* Six colour themes, or *By the clock*, which changes them from morning to night.
 * A finished to do turns into sparks. Prefer it calm? Turn all motion off in Settings.
 * Hide any card you do not use, and the others fill the gap.
 * Deleted something by mistake? There is an Undo.
@@ -62,7 +67,7 @@ Plain HTML, CSS and JavaScript, with no framework and no dependencies at runtime
 * **SVG** draws the goal tree, which makes room for itself as it grows.
 * **Canvas** draws a living landscape: sun and moon, clouds, falling leaves, snow, and one lantern on the lake for each habit.
 * **Web Animations** move the cards, numbers and the opening, with no animation library.
-* **localStorage** keeps the data, with backup and restore as a JSON file.
+* **localStorage** keeps the data, with backup and restore as a JSON file. Photos live in IndexedDB.
 * **[Open-Meteo](https://open-meteo.com/)** provides the weather.
 
 ```

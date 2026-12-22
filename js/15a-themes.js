@@ -121,7 +121,10 @@ const THEMES = {
   },
 };
 let theme = THEMES.aurora;
+/* 'By the clock' wears a different theme for each part of the day */
+const CLOCK = { morning: 'mint', afternoon: 'frost', evening: 'sunset', night: 'aurora' };
 function wear(id) {
+  if (id == 'auto') id = CLOCK[partName(sceneNow())];
   theme = THEMES[id] || THEMES.aurora;
   const b = document.body;
   b.removeAttribute('style');
@@ -131,13 +134,13 @@ function wear(id) {
   b.dataset.theme = THEMES[id] ? id : 'aurora';
 }
 const themePicker = () =>
-  `<p class="soft" style="font-size:14px;margin-bottom:8px">Colours. Tap to try, it changes right away.</p><div class="themes" id="themes">${Object.entries(
+  `<p class="soft" style="font-size:14px;margin-bottom:8px">Colours. Tap to try, it changes right away.</p><div class="themes" id="themes"><button type="button" data-theme="auto" aria-pressed="${S.theme == 'auto'}"><i style="background:conic-gradient(#cfe6da 0 25%,#7fb3cc 0 50%,#d9705f 0 75%,#1d3b63 0)"></i>By the clock</button>${Object.entries(
     THEMES,
   )
     .map(([k, t]) => {
       const c = (i) =>
         `rgb(${t.base.map((x, j) => Math.max(0, Math.min(255, x + t.rib[i][j] * (t.light ? 0.9 : 0.75)))).join(',')})`;
-      return `<button type="button" data-theme="${k}" aria-pressed="${k == document.body.dataset.theme}"><i style="background:radial-gradient(circle at 30% 25%, #ffffff90, transparent 32%), linear-gradient(140deg, ${c(0)}, ${c(1)} 55%, ${c(2)})"></i>${t.n}</button>`;
+      return `<button type="button" data-theme="${k}" aria-pressed="${k == S.theme}"><i style="background:radial-gradient(circle at 30% 25%, #ffffff90, transparent 32%), linear-gradient(140deg, ${c(0)}, ${c(1)} 55%, ${c(2)})"></i>${t.n}</button>`;
     })
     .join('')}</div>`;
 document.addEventListener('click', (e) => {

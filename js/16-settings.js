@@ -44,6 +44,17 @@ function settings() {
         v: !!S.show.roads,
       },
       {
+        k: 'bk',
+        l: 'Behind the cards',
+        type: 'select',
+        v: S.back,
+        o: [
+          ['land', 'Landscape of the season'],
+          ['board', 'My vision board photos'],
+          ['sky', 'Moving colours only'],
+        ],
+      },
+      {
         k: 'mo',
         l: 'Moving background',
         type: 'select',
@@ -61,6 +72,9 @@ function settings() {
     (v) => {
       S.name = v.name || S.name;
       S.motion = v.mo;
+      S.back = v.bk;
+      if (v.bk == 'board' && !V.some(isPic))
+        setTimeout(() => say('Add photos to your vision board first. It is on the Overview screen.'));
       S.sky = { t: v.st, s: v.ss };
       S.show = { roads: +v.sr };
       all();
@@ -72,7 +86,9 @@ function settings() {
         'Save a backup',
         () => {
           const a = document.createElement('a');
-          a.href = URL.createObjectURL(new Blob([JSON.stringify(S, null, 1)], { type: 'application/json' }));
+          a.href = URL.createObjectURL(
+            new Blob([JSON.stringify({ ...S, photos: V }, null, 1)], { type: 'application/json' }),
+          );
           a.download = `dashboard backup ${iso(TODAY)}.json`;
           a.click();
           setTimeout(() => URL.revokeObjectURL(a.href), 5000);
@@ -90,7 +106,9 @@ function settings() {
             return;
           }
           S = fresh();
-          wear();
+          if (vdb) pics('readwrite', (s) => s.clear());
+          V = [];
+          wear(S.theme);
           all();
           $('#dlg').close();
         },
@@ -124,10 +142,15 @@ $('#imp').onchange = async (e) => {
   try {
     const o = JSON.parse(await f.text());
     if (!valid(o)) throw 0;
+    const photos = Array.isArray(o.photos) ? o.photos : [];
+    delete o.photos;
     S = load(o);
     wear(S.theme);
     all();
     $('#dlg').close();
+    for (const p of photos)
+      if (p && p.id && (isPic(p) || p.t)) await keepPic({ ...newPic({}), ...p, d: isPic(p) ? p.d : '' });
+    startVision();
   } catch {
     $('#de').textContent = 'That file is not a dashboard backup. Choose one saved from here.';
   }
