@@ -8,6 +8,36 @@ function settings() {
       { k: 'city', l: 'City for the weather', v: S.city?.n || '', a: 'maxlength="40"' },
       { html: themePicker() },
       {
+        pair: [
+          {
+            k: 'st',
+            l: 'Time in the picture',
+            type: 'select',
+            v: S.sky?.t || '',
+            o: [
+              ['', 'Follow the clock'],
+              ['morning', 'Always morning'],
+              ['afternoon', 'Always afternoon'],
+              ['evening', 'Always evening'],
+              ['night', 'Always night'],
+            ],
+          },
+          {
+            k: 'ss',
+            l: 'Season',
+            type: 'select',
+            v: S.sky?.s || '',
+            o: [
+              ['', 'Follow the year'],
+              ['spring', 'Always spring'],
+              ['summer', 'Always summer'],
+              ['autumn', 'Always autumn'],
+              ['winter', 'Always winter'],
+            ],
+          },
+        ],
+      },
+      {
         k: 'sr',
         l: 'Show the Roads screen',
         type: 'checkbox',
@@ -31,6 +61,7 @@ function settings() {
     (v) => {
       S.name = v.name || S.name;
       S.motion = v.mo;
+      S.sky = { t: v.st, s: v.ss };
       S.show = { roads: +v.sr };
       all();
       if (v.city != (S.city?.n || '')) setCity(v.city);

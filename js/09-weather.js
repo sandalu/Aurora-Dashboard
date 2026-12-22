@@ -25,15 +25,7 @@ const wk1 = (c) =>
     snow: 'Snowing',
   };
 function drawSky() {
-  const k = wx ? wk1(wx.code) : 'clear',
-    r = rand(17),
-    cl = (x, y, s, o) =>
-      `<path transform="translate(${x} ${y}) scale(${s})" opacity="${o}" d="M0 40Q-34 40 -30 18Q-20 2 2 8Q16 -20 48 -8Q70 -22 88 2Q120 0 118 24Q114 40 92 40Z"/>`,
-    wet = k == 'rain' || k == 'storm';
-  $('#wxo').innerHTML =
-    k == 'clear'
-      ? ''
-      : `<svg viewBox="0 0 1300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${wet ? '<rect width="1300" height="420" fill="#05080f" opacity=".34"/>' : ''}${k == 'fog' ? [90, 170, 250, 330].map((y, i) => `<rect class="drift" x="-90" y="${y}" width="1480" height="34" rx="17" fill="#dfe5ee" opacity="${0.1 + i * 0.03}"/>`).join('') : `<g class="drift" fill="#aab4c8">${cl(500, 60, 1.9, 0.34)}${cl(760, 24, 2.3, 0.3)}${cl(1030, 90, 1.7, 0.36)}${cl(300, 20, 1.5, 0.22)}</g>`}${wet ? `<path class="fall" d="${[...Array(k == 'storm' ? 230 : 140)].map(() => `M${r() * 1340} ${r() * 500 - 90}l-5 20`).join('')}" stroke="#cfe0ff" stroke-width="1.7" opacity=".6"/>` : ''}${k == 'snow' ? `<g class="fall snow" fill="#fff">${[...Array(110)].map(() => `<circle cx="${r() * 1340}" cy="${r() * 500 - 90}" r="${1.4 + r() * 2}" opacity=".8"/>`).join('')}</g>` : ''}${k == 'storm' ? '<path class="bolt" d="M860 60L820 170H856L826 280L910 145H872L902 60Z" fill="#fff3b8"/>' : ''}</svg>`;
+  const k = wx ? wk1(wx.code) : 'clear';
   $('#gwx').textContent = wx && S.city ? `${+wx.t}° and ${SAY[k].toLowerCase()} in ${S.city.n}.` : '';
   $('#wtemp').innerHTML = wx ? `${+wx.t}&deg;` : '';
   $('#wsay').textContent = wx
@@ -88,13 +80,14 @@ async function getWx() {
   if (!S.city) return drawSky();
   try {
     const r = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${S.city.lat}&longitude=${S.city.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max&timezone=auto&forecast_days=5`,
+      `https://api.open-meteo.com/v1/forecast?latitude=${S.city.lat}&longitude=${S.city.lon}&current=temperature_2m,weather_code&daily=temperature_2m_max,sunrise,sunset&timezone=auto&forecast_days=5`,
     );
     if (!r.ok) throw 0;
     const d = await r.json();
     wx = {
       t: Math.round(d.current.temperature_2m),
       code: d.current.weather_code,
+      sun: [d.daily.sunrise, d.daily.sunset].map((x) => unhm(x[0].slice(11))),
       next: d.daily.time
         .slice(1)
         .map((x, i) => [

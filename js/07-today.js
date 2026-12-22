@@ -1,8 +1,7 @@
 /* ---------- today ---------- */
 function art() {
-  const r = rand(9);
   $('#art').innerHTML =
-    `<canvas id="lights" width="260" height="86"></canvas><svg viewBox="0 0 1300 430" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Northern lights. Each habit you finish lights up one part.">${[...Array(90)].map((_, i) => `<circle class="${i % 3 ? '' : 'tws'}" style="animation-delay:${-(i % 11) * 0.7}s" cx="${r() * 1300}" cy="${r() * 300}" r="${0.5 + r() * 1.2}" fill="#fff" opacity="${0.3 + r() * 0.6}"/>`).join('')}<path d="M0 352L130 300L230 336L390 268L520 338L640 306L790 350L930 282L1060 334L1180 296L1300 340V430H0Z" fill="#0a1328"/><path d="M0 388Q300 350 640 384T1300 372V430H0Z" fill="#060b1a"/></svg>`;
+    '<canvas id="lights" role="img" aria-label="A lake between hills. It follows the time, the season and the weather. Each habit you finish lights one lantern and one light in the sky."></canvas>';
 }
 const tick = (k, on, t, sub = '') =>
   `<button class="tick" role="checkbox" aria-checked="${!!on}" data-k="${k}"><span class="box"></span><span><span class="t">${esc(t)}</span>${sub ? `<br><span class="soft sm">${sub}</span>` : ''}</span></button>`;
@@ -10,6 +9,7 @@ const PARTS = ['Morning', 'Afternoon', 'Evening'],
   dayPart = (h) => (h < 12 ? 0 : h < 17 ? 1 : 2),
   partOf = (e) => dayPart(e.start);
 function drawToday() {
+  drawSceneText();
   const h = new Date().getHours(),
     t = S.events.filter((e) => e.day == TODAY && live(e)).sort((a, b) => a.start - b.start),
     off = S.events.filter((e) => e.day == TODAY && e.x),

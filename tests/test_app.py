@@ -430,3 +430,27 @@ def test_sub_goal_fills_from_a_habit(page):
     page.click(".nav [data-go=goals]")
     page.click("#map [data-k=s1_3]")
     assert "fills by itself from Read" in page.inner_text("#toast")
+
+
+def test_picture_follows_the_clock_and_the_season(page):
+    # the test clock is set to a morning in March
+    page.evaluate("S.city = { n: 'Canberra', lat: -35.3, lon: 149 }")
+    assert page.evaluate("sceneName()") == "Autumn morning"
+    page.evaluate("S.city = { n: 'Oslo', lat: 59.9, lon: 10 }")
+    assert page.evaluate("sceneName()") == "Spring morning"
+    page.click("#set")
+    page.select_option("#db [name=st]", "night")
+    page.select_option("#db [name=ss]", "winter")
+    page.click("#da .main")
+    page.reload()
+    assert page.inner_text("#gscene") == "Winter night"
+    page.click("#tour")
+    page.wait_for_function("tour && $('#gscene').textContent != 'Winter night'")
+    page.click("#tour")
+
+
+def test_picture_keeps_moving(page):
+    shot = "$('#lights').toDataURL().slice(-4000)"
+    before = page.evaluate(shot)
+    page.wait_for_timeout(400)
+    assert page.evaluate(shot) != before
