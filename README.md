@@ -10,8 +10,9 @@ It runs in the browser with no account and no server. Your data never leaves you
 
 | Screen | Features |
 | --- | --- |
-| **Today** | Plan, your own habits with streaks, water in ml, sleep, gym sets, focus timer, mood, live weather |
-| **Week** | Drag and drop calendar with your own event types, repeating events, longer or cancelled shifts, sick days |
+| **Today** | Plan by morning, afternoon and evening, your own habits with streaks, water in ml, sleep, gym sets, focus timer, mood |
+| **Overview** | Your year in numbers, life balance, habits, energy, money and what comes next on one screen |
+| **Week** | Drag and drop calendar and a month view, with your own event types, repeating events, longer or cancelled shifts, sick days |
 | **Money** | Expenses and a monthly budget, bills, and pay worked out from your shifts, all in one place |
 | **Goals** | A goal tree with sub goals and steps, linked to a grades tracker |
 | **Roads** | Big goals as a road with stops, built by you or started from a template |

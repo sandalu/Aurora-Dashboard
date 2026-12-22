@@ -6,7 +6,48 @@ const span = () => (phone() ? 1 : 7),
 const hrs = (a, b, k) =>
     S.events.filter((e) => live(e) && e.day >= a && e.day <= b && e.kind == k).reduce((s, e) => s + e.dur, 0),
   n1 = (x) => +x.toFixed(2);
+let vm = 'week';
+/* month view shows the month that holds the middle of the week you are on */
+function drawMonth() {
+  const mid = date(wk * 7 + 3),
+    y = mid.getFullYear(),
+    m = mid.getMonth(),
+    [a, b] = span2(y, m),
+    pays = new Set(payDays(a - 7, b + 7).map((p) => p.n));
+  $('#weekname').textContent = mName(y, m, { month: 'long', year: 'numeric' });
+  const ev = S.events.filter((e) => live(e) && e.day >= a && e.day <= b),
+    due = S.due.filter((d) => d.day >= a && d.day <= b).length;
+  title(
+    '#wtitle',
+    ev.length ? `${many(ev.length, 'plan')} in ${mName(y, m)}.` : `${mName(y, m)} is open.`,
+    due ? `${many(due, 'deadline')}.` : '',
+  );
+  $('#wnow').hidden = TODAY >= a && TODAY <= b;
+  let o = DN.map((d) => `<span class="sm soft">${d}</span>`).join('');
+  for (let d = a - wd(a); d <= b || wd(d); d++) {
+    const l = [
+      ...S.due.filter((u) => u.day == d).map((u) => [u.t, '#ffcf7a']),
+      ...(pays.has(d) ? [['Pay day', 'var(--in)']] : []),
+      ...S.events
+        .filter((e) => e.day == d && live(e))
+        .sort((p, q) => p.start - q.start)
+        .map((e) => [e.title, `var(--${e.kind})`]),
+    ];
+    o += `<button class="${d == TODAY ? 'now' : ''} ${d < a || d > b ? 'out' : ''}" data-d="${d}" aria-label="${long(d)}, ${many(l.length, 'thing')}"><b>${date(d).getDate()}</b>${l
+      .slice(0, 3)
+      .map((x) => `<span class="mev" style="--k:${x[1]}">${esc(x[0])}</span>`)
+      .join('')}${l.length > 3 ? `<span class="soft sm">${l.length - 3} more</span>` : ''}</button>`;
+  }
+  $('#month').innerHTML = o;
+}
 function drawWeek() {
+  const mon = vm == 'month';
+  $('#month').hidden = !mon;
+  $('.calwrap').hidden = mon;
+  $('#mhint').hidden = !mon;
+  $('#wcopy').hidden = mon;
+  $$('.weekonly').forEach((x) => (x.hidden = mon));
+  $$('#wview button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v == vm));
   const ds = [...Array(7)].map((_, i) => wk * 7 + i),
     a = date(ds[0]),
     z = date(ds[6]),
@@ -71,13 +112,41 @@ function drawWeek() {
   $('#wpay').hidden = !sum;
   $('#wpay').textContent = `${money(sum)} pay this week`;
   drawReview();
+  const work = hrs(ds[0], ds[6], 'shift'),
+    plans = S.events.filter((e) => live(e) && e.day >= ds[0] && e.day <= ds[6]).length,
+    dues = S.due.filter((u) => u.day >= ds[0] && u.day <= ds[6]).length;
+  title(
+    '#wtitle',
+    work
+      ? `${many(n1(work), 'hour')} of work.`
+      : plans
+        ? `${many(plans, 'plan')} this week.`
+        : 'An open week.',
+    dues ? `${many(dues, 'deadline')}.` : work && plans ? `${many(plans, 'plan')} in all.` : '',
+  );
+  if (mon) drawMonth();
 }
-$('#wprev').onclick = () => {
-  wk--;
+const shift = (n) => {
+  if (vm == 'month') {
+    const d = date(wk * 7 + 3);
+    wk = wkOf(idx(d.getFullYear(), d.getMonth() + n, 15));
+  } else wk += n;
   drawWeek();
 };
-$('#wnext2').onclick = () => {
-  wk++;
+$('#wprev').onclick = () => shift(-1);
+$('#wnext2').onclick = () => shift(1);
+$('#wview').onclick = (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  vm = b.dataset.v;
+  drawWeek();
+};
+$('#month').onclick = (e) => {
+  const b = e.target.closest('[data-d]');
+  if (!b) return;
+  wk = wkOf(+b.dataset.d);
+  vd = wd(+b.dataset.d);
+  vm = 'week';
   drawWeek();
 };
 $('#days').onclick = (e) => {

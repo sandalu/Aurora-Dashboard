@@ -7,6 +7,11 @@ const SC = [
     'Today',
     '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
   ],
+  [
+    'overview',
+    'Overview',
+    '<rect x="4" y="4" width="7" height="9" rx="2"/><rect x="13" y="4" width="7" height="5" rx="2"/><rect x="13" y="11" width="7" height="9" rx="2"/><rect x="4" y="15" width="7" height="5" rx="2"/>',
+  ],
   ['week', 'Week', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
   [
     'goals',
@@ -28,6 +33,8 @@ $('.nav').innerHTML =
 $('#set').onclick = settings;
 function go(s) {
   if (em) mode(false);
+  if (s == 'overview') drawOverview();
+  drawTitles();
   SC.forEach((x) => ($('#' + x[0]).hidden = x[0] != s));
   $$('.nav [data-go]').forEach((b) =>
     b.dataset.go == s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
@@ -70,6 +77,8 @@ function all() {
   drawMoney();
   drawYear();
   drawRoads();
+  drawOverview();
+  drawTitles();
 }
 art();
 all();

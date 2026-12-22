@@ -2424,3 +2424,257 @@ dialog[open] {
     font-size: 10.5px;
   }
 }
+
+/* ===== overview and month ===== */
+.yearleft {
+  width: auto;
+}
+.yearleft .ring svg {
+  width: 150px;
+}
+.ppart {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-size: 13px;
+  color: var(--soft);
+  padding: 12px 0 4px;
+}
+.ppart em {
+  font-style: normal;
+  background: var(--gold);
+  color: var(--ongold);
+  border-radius: 8px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.ppart + .planrow {
+  border: 0;
+}
+.onum {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.onum > div {
+  background: var(--raise);
+  border-radius: 18px;
+  padding: 14px 16px;
+}
+.onum b {
+  display: block;
+  font: 600 30px/1.2 var(--disp);
+}
+.onx {
+  display: grid;
+  grid-template-columns: 10px 1fr auto 58px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 0;
+}
+.onx > :last-child {
+  text-align: right;
+}
+.obal {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 18px;
+  align-items: center;
+}
+.obl {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  gap: 9px;
+  align-items: center;
+  padding: 6px 0;
+}
+.petal {
+  transform-origin: 100px 100px;
+  animation: petal 0.8s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards;
+}
+@keyframes petal {
+  from {
+    transform: scale(0.2);
+    opacity: 0;
+  }
+}
+[data-motion='off'] .petal {
+  animation: none;
+}
+.ohr {
+  display: grid;
+  grid-template-columns: 1fr repeat(7, 20px) 20px;
+  gap: 6px;
+  align-items: center;
+  text-align: center;
+  padding: 4px 0;
+}
+.ohr > :first-child {
+  text-align: left;
+}
+.ohr i {
+  height: 20px;
+  border-radius: 7px;
+  background: var(--track);
+}
+.ohr i.fut {
+  background: none;
+  border: 1px solid var(--track);
+}
+.oeb {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 8px;
+  text-align: center;
+}
+.oeb span {
+  display: flex;
+  align-items: flex-end;
+  height: 170px;
+  margin-bottom: 6px;
+}
+.oeb i {
+  width: 100%;
+  border-radius: 10px;
+  background: linear-gradient(var(--gold), color-mix(in srgb, var(--gold) 45%, transparent));
+}
+#oenn {
+  font-size: 24px;
+}
+.oweeks {
+  display: grid;
+  grid-template-columns: repeat(18, 1fr);
+  gap: 6px;
+}
+.oweeks i {
+  aspect-ratio: 1;
+  border-radius: 8px;
+  background: var(--track);
+}
+.oweeks .today {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+#yl {
+  font-size: 24px;
+}
+#month {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  text-align: center;
+}
+#month button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 112px;
+  text-align: left;
+  background: var(--well);
+  border: 1px solid transparent;
+  border-radius: 14px;
+  padding: 8px;
+}
+#month button:hover {
+  border-color: var(--edge);
+}
+#month .out {
+  opacity: 0.4;
+}
+#month .now {
+  border-color: var(--gold);
+}
+#month .now b {
+  color: var(--gold);
+}
+.mev {
+  font-size: 12px;
+  border-left: 3px solid var(--k);
+  background: color-mix(in srgb, var(--k) 26%, transparent);
+  border-radius: 5px;
+  padding: 1px 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#wtitle {
+  font-size: 34px;
+}
+@media (max-width: 760px) {
+  .pagehead #wtitle {
+    font-size: 27px;
+  }
+  .pagehead > .grow {
+    flex: 1 0 100%;
+  }
+  .onum {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .oweeks {
+    grid-template-columns: repeat(11, 1fr);
+  }
+  #month {
+    gap: 3px;
+  }
+  #month button {
+    min-height: 58px;
+    padding: 5px;
+    border-radius: 10px;
+    flex-flow: row wrap;
+    align-content: flex-start;
+  }
+  #month button b {
+    width: 100%;
+  }
+  .mev {
+    font-size: 0;
+    width: 7px;
+    height: 7px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: var(--k);
+  }
+  #month .sm.soft:not(span:nth-child(-n + 7)) {
+    display: none;
+  }
+  body[data-look] .nav {
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+  }
+  body[data-look] .nav button {
+    display: grid;
+    justify-items: center;
+    gap: 1px;
+    flex: 1;
+    min-width: 0;
+    padding: 5px 0;
+    font-size: 10.5px;
+  }
+  body[data-look] .nav button svg {
+    display: block;
+    width: 19px;
+    height: 19px;
+  }
+}
+
+#yl {
+  white-space: nowrap;
+}
+body[data-look='aurora'] .c.scene {
+  height: 370px;
+}
+.onum {
+  height: calc(100% - 40px);
+}
+@media (min-width: 900px) {
+  #rvf {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+}
+@media (max-width: 760px) {
+  #month button > .sm {
+    display: none;
+  }
+}

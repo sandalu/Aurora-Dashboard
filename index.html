@@ -34,12 +34,9 @@
               <h1 id="hello"></h1>
               <p id="gsub"></p>
               <p id="gbloom"></p>
+              <p id="gwx"></p>
             </div>
-            <div class="yearleft">
-              <b class="num" id="yl"></b>
-              <div class="bar"><i id="ylb"></i></div>
-              <span class="sm" id="yln"></span>
-            </div>
+            <div class="yearleft"><div class="ring" id="ring"></div></div>
           </section>
           <section data-card="plan" class="c" style="--s: 5">
             <header>
@@ -53,28 +50,7 @@
               <input type="text" aria-label="Add to today" placeholder="Add to today, like Call home 8pm" />
             </form>
           </section>
-          <section data-card="dump" class="c" style="--s: 4">
-            <header><h2>Clear your head</h2></header>
-            <textarea
-              id="dump"
-              rows="7"
-              aria-label="Everything on your mind, one per line"
-              placeholder="One thing per line&#10;dentist fri 4pm&#10;$12 lunch&#10;work shift sat 7am to 12pm&#10;lecture every mon 9am to 11am&#10;buy flowers"
-            ></textarea>
-            <div class="row" style="margin-top: 10px">
-              <span class="soft sm grow"
-                >Lines with a day or time go to your calendar, lines with a $ go to Money, and the rest go to
-                your list.</span
-              ><button class="btn main" id="sort">Sort it</button>
-            </div>
-            <p class="note sm" id="sorted" role="status"></p>
-          </section>
-          <section data-card="ring" class="c" style="--s: 3">
-            <header><h2>Today so far</h2></header>
-            <div class="ring" id="ring"></div>
-            <div id="parts"></div>
-          </section>
-          <section data-card="habits" class="c big" style="--s: 8">
+          <section data-card="habits" class="c big" style="--s: 7">
             <header>
               <h2>Habits</h2>
               <span class="row"
@@ -84,6 +60,16 @@
               >
             </header>
             <div class="habits" id="habits"></div>
+          </section>
+          <section data-card="todo" class="c" style="--s: 4">
+            <header>
+              <h2>To do</h2>
+              <span class="soft sm" id="todoc"></span>
+            </header>
+            <div id="todo"></div>
+            <form id="todoadd" style="margin-top: 8px">
+              <input type="text" aria-label="Add a to do" placeholder="Add a to do" />
+            </form>
           </section>
           <section data-card="water" class="c water" style="--s: 4" id="water">
             <header>
@@ -177,15 +163,13 @@
             </header>
             <div id="sleep"></div>
           </section>
-          <section data-card="gym" class="c" style="--s: 4">
-            <header>
-              <h2>Gym</h2>
-              <span class="row"
-                ><span class="soft sm" id="gymc"></span><button class="lnk" id="gedit">Edit</button></span
-              >
-            </header>
-            <div class="chips" id="gplan"></div>
-            <div id="gym" style="margin-top: 8px"></div>
+          <section data-card="mood" class="c" style="--s: 4">
+            <header><h2>Check in</h2></header>
+            <span id="ml">Mood</span>
+            <div class="pills" role="radiogroup" aria-labelledby="ml" id="mood"></div>
+            <span id="el">Energy</span>
+            <div class="pills" role="radiogroup" aria-labelledby="el" id="energy"></div>
+            <p class="soft sm" id="moodnote"></p>
           </section>
           <section data-card="focus" class="c" style="--s: 4">
             <header>
@@ -202,23 +186,31 @@
               </div>
             </div>
           </section>
-          <section data-card="mood" class="c" style="--s: 4">
-            <header><h2>Check in</h2></header>
-            <span id="ml">Mood</span>
-            <div class="pills" role="radiogroup" aria-labelledby="ml" id="mood"></div>
-            <span id="el">Energy</span>
-            <div class="pills" role="radiogroup" aria-labelledby="el" id="energy"></div>
-            <p class="soft sm" id="moodnote"></p>
-          </section>
-          <section data-card="todo" class="c" style="--s: 4">
+          <section data-card="gym" class="c" style="--s: 4">
             <header>
-              <h2>To do</h2>
-              <span class="soft sm" id="todoc"></span>
+              <h2>Gym</h2>
+              <span class="row"
+                ><span class="soft sm" id="gymc"></span><button class="lnk" id="gedit">Edit</button></span
+              >
             </header>
-            <div id="todo"></div>
-            <form id="todoadd" style="margin-top: 8px">
-              <input type="text" aria-label="Add a to do" placeholder="Add a to do" />
-            </form>
+            <div class="chips" id="gplan"></div>
+            <div id="gym" style="margin-top: 8px"></div>
+          </section>
+          <section data-card="dump" class="c" style="--s: 4">
+            <header><h2>Clear your head</h2></header>
+            <textarea
+              id="dump"
+              rows="7"
+              aria-label="Everything on your mind, one per line"
+              placeholder="One thing per line&#10;dentist fri 4pm&#10;$12 lunch&#10;work shift sat 7am to 12pm&#10;lecture every mon 9am to 11am&#10;buy flowers"
+            ></textarea>
+            <div class="row" style="margin-top: 10px">
+              <span class="soft sm grow"
+                >Lines with a day or time go to your calendar, lines with a $ go to Money, and the rest go to
+                your list.</span
+              ><button class="btn main" id="sort">Sort it</button>
+            </div>
+            <p class="note sm" id="sorted" role="status"></p>
           </section>
           <section data-card="due" class="c" style="--s: 4">
             <header>
@@ -227,7 +219,83 @@
             </header>
             <div id="due"></div>
           </section>
-          <section data-card="weather" class="c" style="--s: 4">
+          <section data-card="line" class="c" style="--s: 4">
+            <header><h2>One line a day</h2></header>
+            <textarea
+              id="line"
+              rows="2"
+              aria-label="One line about today"
+              placeholder="What is worth remembering about today?"
+            ></textarea>
+            <div id="lines"></div>
+          </section>
+        </div>
+        <p style="text-align: center; margin-top: 18px">
+          <button class="btn" id="cards">Choose cards</button>
+        </p>
+      </div>
+      <div class="screen" id="overview" hidden>
+        <div class="pagehead row"><h1 class="grow" id="otitle"></h1></div>
+        <div class="grid">
+          <section class="c" style="--s: 7">
+            <header><h2 id="onumt"></h2></header>
+            <div class="onum" id="onum"></div>
+          </section>
+          <section class="c" style="--s: 5">
+            <header>
+              <h2>Coming up</h2>
+              <button class="lnk" data-go="week">Open the week</button>
+            </header>
+            <div id="onext"></div>
+          </section>
+          <section class="c" style="--s: 4">
+            <header>
+              <h2>Life balance</h2>
+              <span class="soft sm">Last 4 weeks, against your targets</span>
+            </header>
+            <div class="obal" id="balance"></div>
+          </section>
+          <section class="c" style="--s: 4">
+            <header><h2>Habits this week</h2></header>
+            <div id="ohab"></div>
+          </section>
+          <section class="c" style="--s: 4">
+            <header>
+              <h2>Energy</h2>
+              <b class="num" id="oenn"></b>
+            </header>
+            <div id="oen"></div>
+          </section>
+          <section class="c" style="--s: 7">
+            <header>
+              <h2>Weeks of the year</h2>
+              <button class="lnk" data-go="year">Open the year</button>
+            </header>
+            <div class="oweeks" id="oweeks"></div>
+            <div class="row" style="margin: 16px 0 8px">
+              <b class="num" id="yl"></b><span class="soft sm" id="yln"></span>
+            </div>
+            <div class="bar"><i id="ylb"></i></div>
+          </section>
+          <section class="c" style="--s: 5">
+            <header>
+              <h2>Money this month</h2>
+              <button class="lnk" data-go="money">Open Money</button>
+            </header>
+            <div id="omoney"></div>
+          </section>
+          <section class="c big" style="--s: 12">
+            <header>
+              <h2>Your goals</h2>
+              <button class="lnk" data-go="goals">Open the goal map</button>
+            </header>
+            <div class="goalbars" id="goalbars"></div>
+          </section>
+          <section class="c" style="--s: 7">
+            <header><h2>Streaks</h2></header>
+            <div id="streaks"></div>
+          </section>
+          <section class="c" style="--s: 5">
             <header>
               <h2>Weather</h2>
               <span class="soft sm" id="wsrc"></span>
@@ -244,35 +312,17 @@
               >
             </p>
           </section>
-          <section data-card="streaks" class="c" style="--s: 4">
-            <header><h2>Streaks</h2></header>
-            <div id="streaks"></div>
-          </section>
-          <section data-card="line" class="c" style="--s: 4">
-            <header><h2>One line a day</h2></header>
-            <textarea
-              id="line"
-              rows="2"
-              aria-label="One line about today"
-              placeholder="What is worth remembering about today?"
-            ></textarea>
-            <div id="lines"></div>
-          </section>
-          <section data-card="goals" class="c big" style="--s: 12">
-            <header>
-              <h2>Your goals</h2>
-              <button class="lnk" data-go="goals">Open the goal map</button>
-            </header>
-            <div class="goalbars" id="goalbars"></div>
-          </section>
         </div>
-        <p style="text-align: center; margin-top: 18px">
-          <button class="btn" id="cards">Choose cards</button>
-        </p>
       </div>
       <div class="screen" id="week" hidden>
         <div class="pagehead row">
-          <h1 class="grow" id="weekname"></h1>
+          <div class="grow">
+            <h1 id="wtitle"></h1>
+            <p class="soft" id="weekname"></p>
+          </div>
+          <div class="chips" id="wview">
+            <button data-v="week">Week</button><button data-v="month">Month</button>
+          </div>
           <button class="btn" id="wnow">This week</button><button class="btn" id="wprev">Previous</button
           ><button class="btn" id="wnext2">Next</button>
         </div>
@@ -285,6 +335,7 @@
                 ><button class="btn main" id="evadd">Add event</button></span
               >
             </header>
+            <div id="month" hidden></div>
             <div class="calwrap">
               <div class="cal">
                 <span></span>
@@ -293,11 +344,12 @@
                 <div id="cal"></div>
               </div>
             </div>
-            <p class="soft sm wideonly" style="margin-top: 10px">
+            <p class="soft sm" id="mhint" style="margin-top: 10px" hidden>Choose a day to open it.</p>
+            <p class="soft sm wideonly weekonly" style="margin-top: 10px">
               Click an empty time to add. Click a block to edit it. Drag a block to move it, or drag its
               bottom edge to change the finish.
             </p>
-            <p class="soft sm phoneonly" style="margin-top: 10px">
+            <p class="soft sm phoneonly weekonly" style="margin-top: 10px">
               Tap a day to see it. Tap an empty time to add, or a block to edit it.
             </p>
           </section>
@@ -328,7 +380,7 @@
         </div>
       </div>
       <div class="screen" id="goals" hidden>
-        <div class="pagehead row"><h1 class="grow">Your goals, mapped out</h1></div>
+        <div class="pagehead row"><h1 class="grow" id="gtitle"></h1></div>
         <div class="grid">
           <section class="c big" id="mapcard">
             <header>
@@ -444,7 +496,7 @@
       </div>
       <div class="screen" id="roads" hidden>
         <div class="pagehead row">
-          <h1 class="grow">Your roads</h1>
+          <h1 class="grow" id="rtitle"></h1>
           <button class="btn" id="roadadd">New road</button>
         </div>
         <div class="grid">
@@ -491,7 +543,7 @@
       </div>
       <div class="screen" id="year" hidden>
         <div class="pagehead row">
-          <h1 class="grow">Your year, lighting up</h1>
+          <h1 class="grow" id="ytitle"></h1>
           <button class="btn" id="yprev" aria-label="Previous year">Previous</button
           ><button class="btn" id="ynext" aria-label="Next year">Next</button>
         </div>
@@ -503,13 +555,6 @@
             </header>
             <div class="yearwrap"><div class="year" id="yeargrid"></div></div>
             <div class="scale sm soft" id="scale"></div>
-          </section>
-          <section class="c" style="--s: 7">
-            <header>
-              <h2>Life balance</h2>
-              <span class="soft sm">Last 4 weeks against your weekly targets</span>
-            </header>
-            <div id="balance"></div>
           </section>
         </div>
       </div>
@@ -546,6 +591,7 @@
     <script src="js/12-money.js"></script>
     <script src="js/13-roads.js"></script>
     <script src="js/14-year.js"></script>
+    <script src="js/14b-overview.js"></script>
     <script src="js/15-moving-sky.js"></script>
     <script src="js/15b-motion.js"></script>
     <script src="js/16-settings.js"></script>

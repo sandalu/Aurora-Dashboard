@@ -32,24 +32,19 @@ function drawYear() {
     }
   });
   $('#yeargrid').innerHTML = o;
-  const first = Math.min(TODAY, ...S.events.map((e) => e.day)),
-    wks = Math.max(1, Math.min(4, Math.ceil((TODAY - first + 1) / 7))),
-    B = S.types.map(({ id: k, n, h }) => [
-      esc(n),
-      k,
-      h ? Math.round((hrs(TODAY - wks * 7 + 1, TODAY, k) / wks / h) * 100) : 0,
-    ]);
-  $('#balance').innerHTML =
-    `<div class="row" style="gap:26px;flex-wrap:wrap"><svg viewBox="0 0 180 180" width="190" aria-hidden="true">${B.map(
-      (b, i) => {
-        const gap = Math.min(15, 68 / B.length),
-          r = 82 - i * gap,
-          c = 2 * Math.PI * r;
-        return `<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--track)" stroke-width="${gap * 0.66}"/>${b[2] ? `<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--${b[1]})" stroke-width="${gap * 0.66}" stroke-linecap="round" stroke-dasharray="${(c * Math.min(100, b[2])) / 100} ${c}" transform="rotate(-90 90 90)"/>` : ''}`;
-      },
-    ).join(
-      '',
-    )}</svg><table class="grow" style="width:auto">${B.map((b) => `<tr><td><i class="dot" style="background:var(--${b[1]});margin-right:9px"></i>${b[0]}</td><td class="num">${b[2]}% of target</td></tr>`).join('')}</table></div>`;
+  const [a, z] = [idx(yr, 0, 1), Math.min(TODAY, idx(yr, 11, 31))];
+  let bright = 0,
+    sum = 0;
+  for (let d = a; d <= z; d++) {
+    const c = S.log[d] ? count(d) : 0;
+    bright += !!c;
+    sum += c;
+  }
+  title(
+    '#ytitle',
+    bright ? `${many(bright, 'bright day')} in ${yr}.` : `${yr}, ready to light up.`,
+    sum ? `${many(sum, 'habit')} done.` : '',
+  );
 }
 $('#scale').innerHTML =
   'Fewer habits ' + RAMP.map((c) => `<i style="background:${c}"></i>`).join('') + ' More habits';

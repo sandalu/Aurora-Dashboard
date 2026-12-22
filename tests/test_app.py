@@ -374,3 +374,31 @@ def test_a_paid_bill_becomes_an_expense_and_moves_on(page):
     assert page.evaluate("[S.spend[0].a, iso(S.bills[0].next)]") == [450, "2027-02-28"]
     page.click("#mbills [data-pay]")
     assert page.evaluate("iso(S.bills[0].next)") == "2027-03-31"
+
+
+def test_overview_and_titles_show_real_numbers(page):
+    page.click("#habits button >> nth=2")
+    page.fill("#dump", "work shift today 1pm to 5pm\n$20 lunch")
+    page.click("#sort")
+    assert "Afternoon" in page.inner_text("#plan")
+    page.click("nav >> text=Overview")
+    assert "1 of 9 done today" in page.inner_text("#otitle")
+    page.wait_for_timeout(2500)
+    assert page.inner_text("#onum div >> nth=0").split() == ["1", "habits", "done"]
+    assert "$20" in page.inner_text("#omoney")
+    page.click("nav >> text=Week")
+    assert "4 hours of work" in page.inner_text("#wtitle")
+
+
+def test_month_view_opens_a_day(page):
+    page.fill("#dump", "dentist fri 4pm")
+    page.click("#sort")
+    page.click("nav >> text=Week")
+    page.click("#wview [data-v=month]")
+    assert "Dentist" in page.inner_text("#month")
+    page.click("#wnext2")
+    assert page.inner_text("#weekname") == "April 2027"
+    page.click("#wprev")
+    page.click("#month >> text=Dentist")
+    assert page.is_visible("#cal")
+    assert page.locator("#cal .ev").count() == 1

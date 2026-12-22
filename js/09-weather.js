@@ -34,6 +34,7 @@ function drawSky() {
     k == 'clear'
       ? ''
       : `<svg viewBox="0 0 1300 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${wet ? '<rect width="1300" height="420" fill="#05080f" opacity=".34"/>' : ''}${k == 'fog' ? [90, 170, 250, 330].map((y, i) => `<rect class="drift" x="-90" y="${y}" width="1480" height="34" rx="17" fill="#dfe5ee" opacity="${0.1 + i * 0.03}"/>`).join('') : `<g class="drift" fill="#aab4c8">${cl(500, 60, 1.9, 0.34)}${cl(760, 24, 2.3, 0.3)}${cl(1030, 90, 1.7, 0.36)}${cl(300, 20, 1.5, 0.22)}</g>`}${wet ? `<path class="fall" d="${[...Array(k == 'storm' ? 230 : 140)].map(() => `M${r() * 1340} ${r() * 500 - 90}l-5 20`).join('')}" stroke="#cfe0ff" stroke-width="1.7" opacity=".6"/>` : ''}${k == 'snow' ? `<g class="fall snow" fill="#fff">${[...Array(110)].map(() => `<circle cx="${r() * 1340}" cy="${r() * 500 - 90}" r="${1.4 + r() * 2}" opacity=".8"/>`).join('')}</g>` : ''}${k == 'storm' ? '<path class="bolt" d="M860 60L820 170H856L826 280L910 145H872L902 60Z" fill="#fff3b8"/>' : ''}</svg>`;
+  $('#gwx').textContent = wx && S.city ? `${+wx.t}° and ${SAY[k].toLowerCase()} in ${S.city.n}.` : '';
   $('#wtemp').innerHTML = wx ? `${+wx.t}&deg;` : '';
   $('#wsay').textContent = wx
     ? SAY[k] + ' in ' + (S.city ? S.city.n : '')

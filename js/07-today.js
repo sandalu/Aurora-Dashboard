@@ -6,6 +6,9 @@ function art() {
 }
 const tick = (k, on, t, sub = '') =>
   `<button class="tick" role="checkbox" aria-checked="${!!on}" data-k="${k}"><span class="box"></span><span><span class="t">${esc(t)}</span>${sub ? `<br><span class="soft sm">${sub}</span>` : ''}</span></button>`;
+const PARTS = ['Morning', 'Afternoon', 'Evening'],
+  dayPart = (h) => (h < 12 ? 0 : h < 17 ? 1 : 2),
+  partOf = (e) => dayPart(e.start);
 function drawToday() {
   const h = new Date().getHours(),
     t = S.events.filter((e) => e.day == TODAY && live(e)).sort((a, b) => a.start - b.start),
@@ -14,10 +17,7 @@ function drawToday() {
     pd = t.filter((e) => e.done).length,
     hc = count(TODAY),
     ht = total(TODAY),
-    nx = t.find((e) => !e.done && e.start + e.dur > nowH()) || t.find((e) => !e.done),
-    y = date(TODAY).getFullYear(),
-    dl = idx(y, 11, 31) - TODAY,
-    yd = idx(y + 1, 0, 1) - idx(y, 0, 1);
+    nx = t.find((e) => !e.done && e.start + e.dur > nowH()) || t.find((e) => !e.done);
   $('#hello').textContent =
     `Good ${h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}${S.name ? ', ' + S.name : ''}`;
   $('#sickb').textContent = sick(TODAY) ? 'I feel better' : 'Sick day';
@@ -32,9 +32,6 @@ function drawToday() {
           ? 'Everything on your plan is done.'
           : 'Nothing planned yet.');
   $('#gbloom').textContent = hc == ht ? 'Every light is in your sky.' : `${hc} of ${ht} lights in your sky.`;
-  $('#yl').textContent = dl == 1 ? '1 day' : dl + ' days';
-  $('#yln').textContent = 'left in ' + y;
-  $('#ylb').style.width = ((yd - dl) / yd) * 100 + '%';
   $('#plancount').textContent = t.length ? `${pd} of ${t.length} done` : '';
   put(
     '#plan',
@@ -46,8 +43,8 @@ function drawToday() {
       (t.length
         ? t
             .map(
-              (e) =>
-                `<div class="planrow ${e == nx ? 'next' : ''}"><span class="when sm num">${clock(e.start)}</span>${tick('e' + e.id, e.done, e.title, `to ${clock(endOf(e))}, ${len(e.dur)}${hasPlan(e) ? '<br>' + extra(e) : ''}`)}<span class="pa"><i class="dot" style="background:var(--${e.kind})"></i><button class="lnk" data-fi="${e.id}" aria-label="Change finish time of ${esc(e.title)}">Finish time</button><button class="lnk" data-ed="${e.id}" aria-label="Edit ${esc(e.title)}">Edit</button></span></div>`,
+              (e, i) =>
+                `${partOf(e) != (i ? partOf(t[i - 1]) : null) ? `<h3 class="ppart">${PARTS[partOf(e)]}${partOf(e) == dayPart(h) ? '<em>Now</em>' : ''}</h3>` : ''}<div class="planrow ${e == nx ? 'next' : ''}"><span class="when sm num">${clock(e.start)}</span>${tick('e' + e.id, e.done, e.title, `to ${clock(endOf(e))}, ${len(e.dur)}${hasPlan(e) ? '<br>' + extra(e) : ''}`)}<span class="pa"><i class="dot" style="background:var(--${e.kind})"></i><button class="lnk" data-fi="${e.id}" aria-label="Change finish time of ${esc(e.title)}">Finish time</button><button class="lnk" data-ed="${e.id}" aria-label="Edit ${esc(e.title)}">Edit</button></span></div>`,
             )
             .join('')
         : `<p class="empty">${sick(TODAY) ? 'Nothing you have to do. Rest up.' : 'Your day is open. Add your first thing below.'}</p>`) +
@@ -72,15 +69,6 @@ function drawToday() {
     C = 2 * Math.PI * 62;
   $('#ring').innerHTML =
     `<svg viewBox="0 0 160 160" width="170" aria-hidden="true"><circle cx="80" cy="80" r="62" fill="none" stroke="var(--track)" stroke-width="13"/>${p ? `<circle cx="80" cy="80" r="62" fill="none" stroke="var(--gold)" stroke-width="13" stroke-linecap="round" stroke-dasharray="${(C * p) / 100} ${C}" transform="rotate(-90 80 80)"/>` : ''}</svg><div><b class="num">${p}%</b><span class="soft sm">${hc + pd} of ${tot} done</span></div>`;
-  $('#parts').innerHTML = [
-    ['Habits', hc, ht],
-    ['Plan', pd, t.length],
-  ]
-    .map(
-      (x) =>
-        `<div style="margin-top:14px"><div class="row sm" style="justify-content:space-between;margin-bottom:5px"><span>${x[0]}</span><span class="soft num">${x[1]} of ${x[2]}</span></div><div class="bar"><i style="width:${x[2] ? (x[1] / x[2]) * 100 : 0}%"></i></div></div>`,
-    )
-    .join('');
 }
 const evBy = (id) => S.events.find((x) => x.id == id);
 $('#plan').onclick = (e) => {
