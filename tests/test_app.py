@@ -125,7 +125,7 @@ def test_damaged_data_is_kept_as_a_copy(page):
 
 def test_fits_a_phone(page):
     page.set_viewport_size({"width": 390, "height": 844})
-    for screen in ["today", "week", "goals", "videos", "year"]:
+    for screen in ["today", "week", "goals", "year"]:
         page.click(f".nav [data-go={screen}]")
         assert page.evaluate("document.documentElement.scrollWidth") <= 390
 
@@ -138,3 +138,38 @@ def test_city_search(page):
     page.fill("[name=city]", "perth")
     page.click("#da .main")
     page.wait_for_function("S.city && S.city.n === 'Perth'")
+
+
+def test_own_event_type_is_used_by_quick_text(page):
+    page.click(".nav [data-go=week]")
+    page.click("#tedit")
+    page.click("#tyadd")
+    page.keyboard.type("Music")
+    page.click("#da .main")
+    page.evaluate("addEvent(parse('music practice fri 5pm'))")
+    kind = page.evaluate("S.events[0].kind")
+    assert page.evaluate("k => KIND[k]", kind) == "Music"
+
+
+def test_removing_a_type_keeps_its_events(page):
+    page.evaluate("addEvent(parse('lecture fri 9am'))")
+    page.click(".nav [data-go=week]")
+    page.click("#tedit")
+    page.click('[aria-label="Remove Uni"]')
+    page.click("#da .main")
+    assert page.evaluate("S.events[0].kind") == "life"
+
+
+def test_older_data_keeps_its_types_hours_and_events(page):
+    page.evaluate("""() => {
+        const o = JSON.parse(JSON.stringify(S));
+        delete o.types;
+        delete o.show;
+        Object.assign(o, { targets: { shift: 24, uni: 12, gym: 5, video: 10, life: 4 }, vids: [{ id: 9, t: 'Idea' }] });
+        o.events = [{ id: 5, day: TODAY, start: 9, dur: 1, title: 'Edit', kind: 'video', done: false }];
+        localStorage.setItem(KEY, JSON.stringify(o));
+    }""")
+    page.reload()
+    assert page.evaluate("S.types.map(t => [t.n, t.h])") == [["Work", 24], ["Uni", 12], ["Gym", 5], ["Videos", 10], ["Life", 4]]
+    assert page.evaluate("S.events[0].kind") == "video"
+    assert page.evaluate("S.vids.length") == 1

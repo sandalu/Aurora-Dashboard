@@ -5,14 +5,7 @@ function settings() {
     'Settings',
     [
       { k: 'name', l: 'Your name', v: S.name, a: 'required maxlength="24"' },
-      {
-        pair: [
-          { k: 'c0', l: 'Channel 1', v: S.ch[0], a: 'required maxlength="26"' },
-          { k: 'c1', l: 'Channel 2', v: S.ch[1], a: 'required maxlength="26"' },
-        ],
-      },
       { k: 'city', l: 'City for the weather', v: S.city?.n || '', a: 'maxlength="40"' },
-      { k: 'sv', l: 'Show the Videos screen', type: 'checkbox', v: !!S.show.videos },
       {
         k: 'sr',
         l: 'Show the Roads screen, for permanent residency in Australia and a PhD',
@@ -36,9 +29,8 @@ function settings() {
     ],
     (v) => {
       S.name = v.name || S.name;
-      S.ch = [v.c0 || S.ch[0], v.c1 || S.ch[1]];
       S.motion = v.mo;
-      S.show = { videos: +v.sv, roads: +v.sr };
+      S.show = { roads: +v.sr };
       all();
       if (v.city != (S.city?.n || '')) setCity(v.city);
     },

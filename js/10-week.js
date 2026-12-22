@@ -50,19 +50,19 @@ function drawWeek() {
         ? `<div class="nowline" style="top:${(nowH() - H0) * PX}px;left:${wd(TODAY) * w}%;width:${w}%"></div>`
         : ''),
   );
+  $('#legend').innerHTML = S.types
+    .map((t) => `<span><i class="dot" style="background:var(--${t.id})"></i>${esc(t.n)}</span>`)
+    .join('');
   const T = Object.keys(KIND).map((k) => [k, hrs(ds[0], ds[6], k)]),
-    mx = Math.max(1, ...T.map((t) => Math.max(t[1], S.targets[t[0]])));
+    mx = Math.max(1, ...T.map((t) => Math.max(t[1], hoursFor(t[0]))));
   $('#htotal').textContent = n1(T.reduce((s, t) => s + t[1], 0)) + ' hours planned';
   $('#hbars').innerHTML = T.map(
     ([k, h]) =>
-      `<div class="hrow" style="grid-template-columns:80px 1fr 120px"><span>${KIND[k]}</span><div class="bar"><i style="width:${(h / mx) * 100}%;background:var(--${k})"></i></div><span class="num sm">${n1(h)} of ${S.targets[k]} h</span></div>`,
+      `<div class="hrow" style="grid-template-columns:80px 1fr 120px"><span class="cutt">${esc(KIND[k])}</span><div class="bar"><i style="width:${(h / mx) * 100}%;background:var(--${k})"></i></div><span class="num sm">${n1(h)} of ${hoursFor(k)} h</span></div>`,
   ).join('');
   drawPay();
   drawReview();
 }
-$('#legend').innerHTML = Object.entries(KIND)
-  .map(([k, n]) => `<span><i class="dot" style="background:var(--${k})"></i>${n}</span>`)
-  .join('');
 $('#wprev').onclick = () => {
   wk--;
   drawWeek();
@@ -119,21 +119,61 @@ $('#wcopy').onclick = () => {
   );
 };
 $('#sickb').onclick = sickDay;
-$('#tedit').onclick = () =>
+$('#tedit').onclick = editTypes;
+/* event types: rename, recolour, set weekly hours, add and remove. Work and the last type always stay */
+function editTypes() {
+  const rows = S.types.map((t) => ({ ...t })),
+    fixed = (t) => t.id == 'shift' || t.id == 'life';
   ask(
-    'Weekly hour targets',
-    Object.entries(KIND).map(([k, n]) => ({
-      k,
-      l: n,
-      type: 'number',
-      v: S.targets[k],
-      a: 'min="0" max="100" step="0.5"',
-    })),
-    (v) => {
-      for (const k in KIND) S.targets[k] = Math.max(0, +v[k] || 0);
+    'Event types',
+    [
+      {
+        html: '<p class="soft sm" style="margin-bottom:12px">Choose a colour, a name and how many hours a week you aim for. Work is linked to your pay.</p><div id="ty"></div><button type="button" class="lnk" id="tyadd" style="margin:4px 0 16px">Add a type</button>',
+      },
+    ],
+    () => {
+      if (rows.some((t) => !t.n.trim())) return 'Every type needs a name.';
+      const names = rows.map((t) => t.n.trim().toLowerCase());
+      if (new Set(names).size < names.length) return 'Give each type a different name.';
+      for (const t of rows) if (!t.id) t.id = 't' + nid();
+      S.types = rows.map((t) => ({ id: t.id, n: t.n.trim(), c: t.c, h: Math.max(0, +t.h || 0) }));
+      S.events.forEach((e) => S.types.some((t) => t.id == e.kind) || (e.kind = 'life'));
       all();
     },
   );
+  const draw = (focus) => {
+    $('#ty').innerHTML = rows
+      .map(
+        (t, i) =>
+          `<div class="tyr" data-i="${i}"><input type="color" data-f="c" value="${t.c}" aria-label="Colour of ${esc(t.n) || 'new type'}"><input type="text" data-f="n" value="${esc(t.n)}" maxlength="20" placeholder="Name" aria-label="Name of type ${i + 1}"><input type="number" data-f="h" value="${t.h}" min="0" max="100" step="0.5" aria-label="Hours a week for ${esc(t.n) || 'new type'}"><span class="soft sm">h</span>${fixed(t) ? '<span></span>' : `<button type="button" class="x" aria-label="Remove ${esc(t.n) || 'new type'}">&times;</button>`}</div>`,
+      )
+      .join('');
+    $('#tyadd').hidden = rows.length >= 8;
+    if (focus) $('#ty .tyr:last-child [data-f=n]').focus();
+  };
+  draw();
+  $('#ty').oninput = (e) => (rows[e.target.closest('.tyr').dataset.i][e.target.dataset.f] = e.target.value);
+  $('#ty').onclick = (e) => {
+    const b = e.target.closest('.x');
+    if (!b) return;
+    const t = rows.splice(+b.closest('.tyr').dataset.i, 1)[0],
+      n = t.id ? S.events.filter((e) => e.kind == t.id).length : 0;
+    draw();
+    $('#de').textContent = n
+      ? `When you save, ${n} ${t.n} ${n == 1 ? 'event moves' : 'events move'} to ${rows.find((t) => t.id == 'life').n}.`
+      : '';
+  };
+  $('#tyadd').onclick = () => {
+    const c = ['#9a7be6', '#d65f94', '#3fa7b5', '#8a9a3b', '#c98a2b', '#4a8fe0', '#d9694a', '#1fa27c'];
+    rows.splice(rows.length, 0, {
+      id: '',
+      n: '',
+      c: c.find((x) => !rows.some((t) => t.c == x)) || '#8791ad',
+      h: 4,
+    });
+    draw(true);
+  };
+}
 let dg = null;
 const cal = $('#cal'),
   fix = (e) => {
@@ -413,13 +453,13 @@ function drawReview() {
   const a = wk * 7;
   let hb = 0,
     dd = 0,
-    po = 0;
+    ft = 0;
   for (let d = a; d < a + 7; d++) {
     if (d <= TODAY && S.log[d]) {
       hb += count(d);
       dd++;
     }
-    S.ch.forEach((_, c) => (po += S.posts[d + '_' + c] == 2));
+    ft += (S.log[d] && S.log[d].tow) || 0;
   }
   const gy = S.habits.findIndex((h) => h.a == 'gym');
   let g = 0;
@@ -428,7 +468,7 @@ function drawReview() {
   $('#rvs').innerHTML = [
     [n1(Object.keys(KIND).reduce((s, k) => s + hrs(a, a + 6, k), 0)), 'hours planned'],
     [g, 'gym days'],
-    [po, 'videos posted'],
+    [ft, 'focus towers'],
     [dd ? Math.round((hb / dd / 8) * 100) + '%' : '0%', 'habits done'],
   ]
     .map((x) => `<span><b class="num">${x[0]}</b><span class="soft sm">${x[1]}</span></span>`)

@@ -34,17 +34,18 @@ function drawYear() {
   $('#yeargrid').innerHTML = o;
   const first = Math.min(TODAY, ...S.events.map((e) => e.day)),
     wks = Math.max(1, Math.min(4, Math.ceil((TODAY - first + 1) / 7))),
-    B = ['shift', 'uni', 'gym', 'video', 'life'].map((k) => [
-      KIND[k],
+    B = S.types.map(({ id: k, n, h }) => [
+      esc(n),
       k,
-      S.targets[k] ? Math.round((hrs(TODAY - wks * 7 + 1, TODAY, k) / wks / S.targets[k]) * 100) : 0,
+      h ? Math.round((hrs(TODAY - wks * 7 + 1, TODAY, k) / wks / h) * 100) : 0,
     ]);
   $('#balance').innerHTML =
     `<div class="row" style="gap:26px;flex-wrap:wrap"><svg viewBox="0 0 180 180" width="190" aria-hidden="true">${B.map(
       (b, i) => {
-        const r = 82 - i * 15,
+        const gap = Math.min(15, 68 / B.length),
+          r = 82 - i * gap,
           c = 2 * Math.PI * r;
-        return `<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--track)" stroke-width="10"/>${b[2] ? `<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--${b[1]})" stroke-width="10" stroke-linecap="round" stroke-dasharray="${(c * Math.min(100, b[2])) / 100} ${c}" transform="rotate(-90 90 90)"/>` : ''}`;
+        return `<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--track)" stroke-width="${gap * 0.66}"/>${b[2] ? `<circle cx="90" cy="90" r="${r}" fill="none" stroke="var(--${b[1]})" stroke-width="${gap * 0.66}" stroke-linecap="round" stroke-dasharray="${(c * Math.min(100, b[2])) / 100} ${c}" transform="rotate(-90 90 90)"/>` : ''}`;
       },
     ).join(
       '',

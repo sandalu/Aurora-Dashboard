@@ -1,18 +1,24 @@
 /* ---------- saved data ---------- */
 const KEY = 'my-dashboard-v1',
-  KIND = { shift: 'Work', uni: 'Uni', gym: 'Gym', video: 'Videos', life: 'Life' };
+  KIND = {}; // event types by id, filled from S.types by syncTypes()
+const TYPES = [
+  { id: 'shift', n: 'Work', c: '#c98a2b', h: 20 },
+  { id: 'uni', n: 'Uni', c: '#4a8fe0', h: 12 },
+  { id: 'gym', n: 'Gym', c: '#d9694a', h: 5 },
+  { id: 'life', n: 'Life', c: '#1fa27c', h: 4 },
+];
 const fresh = () => ({
   v: 1,
   name: '',
   city: null,
-  show: { videos: 1, roads: 0 },
+  show: { roads: 0 },
   id: 1,
   habits: [
     ['Drink water', '', '#5aa9e0', 'water'],
     ['Gym', '', '#e2785a', 'gym'],
     ['Study', '2 hours', '#7f9cf0'],
     ['Sleep well', '7 hours or more', '#a98cf0', 'sleep'],
-    ['Make a video', '1 step forward', '#e0a63f'],
+    ['Plan tomorrow', '5 minutes', '#e0a63f'],
     ['Read', '10 pages', '#5cc49a'],
     ['Protein goal', '4 meals', '#e58aa8'],
     ['Phone away', 'by 10:30pm', '#8fc25a'],
@@ -40,9 +46,6 @@ const fresh = () => ({
       ['Calf raise', 3],
     ],
   },
-  vids: [],
-  ch: ['Channel 1', 'Channel 2'],
-  posts: {},
   grades: [],
   roads: { pr: Array(8).fill(0), phd: Array(8).fill(0) },
   pts: Array(11).fill(0),
@@ -50,7 +53,7 @@ const fresh = () => ({
   prop: '',
   review: {},
   pay: {},
-  targets: { shift: 20, uni: 12, gym: 5, video: 8, life: 4 },
+  types: TYPES.map((t) => ({ ...t })),
   water: {
     goal: 2000,
     cups: [
@@ -71,10 +74,40 @@ function linkUnit(S, st) {
   if (g) g.u = st.u;
   else S.grades.push({ n: st.t, m: '', w: st.d ? 100 : 0, t: 85, u: st.u, ...(st.d ? { p: 1 } : {}) });
 }
+/* data saved before types could be edited had five fixed ones, with the hours kept in targets */
+function loadTypes(o) {
+  const old = o.targets || {},
+    list = Array.isArray(o.types)
+      ? o.types
+      : [...TYPES.slice(0, 3), { id: 'video', n: 'Videos', c: '#9a7be6', h: 8 }, TYPES[3]].map((t) => ({
+          ...t,
+          h: old[t.id] ?? t.h,
+        }));
+  const ok = list
+    .filter((t) => t && /^[a-z0-9]+$/.test(t.id) && t.n)
+    .map((t) => ({
+      id: t.id,
+      n: String(t.n).slice(0, 20),
+      c: /^#[0-9a-f]{6}$/i.test(t.c) ? t.c : '#8791ad',
+      h: Math.max(0, +t.h || 0),
+    }));
+  for (const t of [TYPES[0], TYPES[3]]) if (!ok.some((x) => x.id == t.id)) ok.push({ ...t });
+  return ok;
+}
+function syncTypes() {
+  for (const k in KIND) delete KIND[k];
+  for (const t of S.types) {
+    KIND[t.id] = t.n;
+    document.documentElement.style.setProperty('--' + t.id, t.c);
+  }
+}
+const hoursFor = (k) => S.types.find((t) => t.id == k).h;
 function load(o) {
   const n = { ...fresh(), ...o };
   if (!('city' in o)) n.city = { n: 'Canberra', lat: -35.28, lon: 149.13 };
-  if (!('show' in o)) n.show = { videos: 1, roads: 1 };
+  n.show = { roads: 'show' in o ? +!!(o.show && o.show.roads) : 1 };
+  n.types = loadTypes(o);
+  n.events = n.events.map((e) => (n.types.some((t) => t.id == e.kind) ? e : { ...e, kind: 'life' }));
   const flat = (l) =>
     (l || []).flatMap((x) => {
       const k = flat(x.s);
@@ -115,8 +148,8 @@ const valid = (o) =>
   o.v === 1 &&
   Array.isArray(o.habits) &&
   o.habits.length === 8 &&
-  ['events', 'todos', 'due', 'goals', 'vids', 'grades', 'unis', 'pts'].every((k) => Array.isArray(o[k])) &&
-  ['log', 'gym', 'posts', 'roads', 'review', 'pay', 'targets'].every((k) => o[k] && typeof o[k] == 'object');
+  ['events', 'todos', 'due', 'goals', 'grades', 'unis', 'pts'].every((k) => Array.isArray(o[k])) &&
+  ['log', 'gym', 'roads', 'review', 'pay'].every((k) => o[k] && typeof o[k] == 'object');
 let S = fresh(),
   canSave = true;
 const warn = (t) => {

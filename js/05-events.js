@@ -54,18 +54,17 @@ function parse(line) {
 const jobs = () => S.jobs.filter((j) => !j.off),
   jobOf = (e) => S.jobs.find((j) => j.id == e.job) || S.jobs[0],
   jobIn = (t) => jobs().find((j) => (' ' + t.toLowerCase() + ' ').includes(' ' + j.n.toLowerCase() + ' '));
-const kindOf = (t) =>
-  /\bshift\b/i.test(t) || jobIn(t)
-    ? 'shift'
-    : /lecture|tutorial|assignment|study|exam|quiz/i.test(t)
-      ? 'uni'
-      : /gym|workout|upper body|lower body/i.test(t)
-        ? 'gym'
-        : /video|reel|edit|script|thumbnail/i.test(t)
-          ? 'video'
-          : /\bwork\b/i.test(t)
-            ? 'shift'
-            : 'life';
+/* pick a type from the words. Names of your own types win over the built in words */
+function kindOf(t) {
+  const words = ' ' + t.toLowerCase() + ' ',
+    own = S.types.find((x) => x.id != 'shift' && words.includes(' ' + x.n.toLowerCase() + ' '));
+  if (/\bshift\b/i.test(t) || jobIn(t)) return 'shift';
+  if (own) return own.id;
+  if (KIND.uni && /lecture|tutorial|assignment|study|exam|quiz/i.test(t)) return 'uni';
+  if (KIND.gym && /gym|workout|upper body|lower body/i.test(t)) return 'gym';
+  if (KIND.video && /video|reel|edit|script|thumbnail/i.test(t)) return 'video';
+  return /\bwork\b/i.test(t) ? 'shift' : 'life';
+}
 const H0 = 5,
   H1 = 24,
   PX = 36;

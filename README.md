@@ -11,9 +11,8 @@ It runs in the browser with no account and no server. Your data never leaves you
 | Screen | Features |
 | --- | --- |
 | **Today** | Plan, habits with streaks, water in ml, sleep, gym sets, focus timer, mood, live weather |
-| **Week** | Drag and drop calendar, repeating events, longer or cancelled shifts, sick days, pay for each job |
+| **Week** | Drag and drop calendar with your own event types, repeating events, longer or cancelled shifts, sick days, pay for each job |
 | **Goals** | A goal tree with sub goals and steps, linked to a grades tracker |
-| **Videos** | A board and posting schedule for people who make videos |
 | **Year** | Every day of the year in one picture, with a replay |
 
 Some details I care about:
