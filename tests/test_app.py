@@ -170,8 +170,8 @@ def test_older_data_keeps_its_types_hours_and_events(page):
         localStorage.setItem(KEY, JSON.stringify(o));
     }""")
     page.reload()
-    assert page.evaluate("S.types.map(t => [t.n, t.h])") == [["Work", 24], ["Uni", 12], ["Gym", 5], ["Videos", 10], ["Life", 4]]
-    assert page.evaluate("S.events[0].kind") == "video"
+    assert page.evaluate("S.types.map(t => [t.n, t.h])") == [["Work", 24], ["Uni", 12], ["Gym", 5], ["Life", 4]]
+    assert page.evaluate("S.events[0].kind") == "life"
     assert page.evaluate("S.vids.length") == 1
 
 
@@ -300,12 +300,16 @@ def test_older_habits_keep_their_history(page):
         const o = JSON.parse(JSON.stringify(S));
         o.habits.forEach(h => { delete h.id; delete h.i; });
         o.habits[4].n = 'Make a video';
-        delete o.hid; delete o.oldh; delete o.hide;
+        delete o.hid; delete o.oldh; delete o.hide; delete o.novid;
         localStorage.setItem(KEY, JSON.stringify(o)); canSave = false; }"""
     )
     page.reload()
-    assert page.evaluate("S.habits[4].n") == "Make a video"
-    assert page.evaluate("[streak(S.habits[4]), count(TODAY - 2), total(TODAY - 2)]") == [5, 2, 8]
+    # the old video habit is gone, but past days still count it
+    assert page.evaluate("S.habits.some(h => /video/i.test(h.n))") is False
+    assert page.evaluate("[S.habits[4].n, streak(S.habits[4])]") == ["Read", 5]
+    assert page.evaluate("[count(TODAY - 2), total(TODAY - 2), total(TODAY)]") == [2, 8, 7]
+    page.click("nav >> text=Overview")
+    assert "ideo" not in page.inner_text("#overview")
 
 
 def test_opening_plays_and_a_finished_to_do_leaves_the_list(page):

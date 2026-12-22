@@ -62,7 +62,6 @@ function kindOf(t) {
   if (own) return own.id;
   if (KIND.uni && /lecture|tutorial|assignment|study|exam|quiz/i.test(t)) return 'uni';
   if (KIND.gym && /gym|workout|upper body|lower body/i.test(t)) return 'gym';
-  if (KIND.video && /video|reel|edit|script|thumbnail/i.test(t)) return 'video';
   return /\bwork\b/i.test(t) ? 'shift' : 'life';
 }
 const H0 = 5,

@@ -27,6 +27,7 @@ const fresh = () => ({
   oldh: [], // removed habits, so past days keep their colour in the year picture
   back: 'land', // what shows behind the cards: land, sky or board
   theme: 'auto',
+  novid: 1,
   hide: [], // cards the person does not want on Today
   log: {},
   events: [],
@@ -97,12 +98,12 @@ function loadTypes(o) {
   const old = o.targets || {},
     list = Array.isArray(o.types)
       ? o.types
-      : [...TYPES.slice(0, 3), { id: 'video', n: 'Videos', c: '#9a7be6', h: 8 }, TYPES[3]].map((t) => ({
+      : TYPES.map((t) => ({
           ...t,
           h: old[t.id] ?? t.h,
         }));
   const ok = list
-    .filter((t) => t && /^[a-z0-9]+$/.test(t.id) && t.n)
+    .filter((t) => t && /^[a-z0-9]+$/.test(t.id) && t.n && t.id != 'video')
     .map((t) => ({
       id: t.id,
       n: String(t.n).slice(0, 20),
@@ -152,6 +153,15 @@ function load(o) {
   n.types = loadTypes(o);
   n.habits = o.habits.map((h, i) => ({ ...h, id: h.id ?? i, i: h.i ?? i % 8 }));
   n.oldh = Array.isArray(o.oldh) ? o.oldh : [];
+  /* videos were part of the first version. Their habit moves to the removed ones, so past days keep their colour */
+  if (!o.novid) {
+    const v = n.habits.filter((h) => h.n == 'Make a video');
+    if (v.length < n.habits.length) {
+      n.habits = n.habits.filter((h) => !v.includes(h));
+      n.oldh = [...n.oldh, ...v.map((h) => ({ ...h, end: TODAY }))];
+    }
+  }
+  n.novid = 1;
   if (!o.theme) n.theme = 'aurora';
   n.hide = Array.isArray(o.hide) ? o.hide : [];
   n.hid = Math.max(+o.hid || 8, ...[...n.habits, ...n.oldh].map((h) => h.id + 1));
