@@ -306,3 +306,23 @@ def test_older_habits_keep_their_history(page):
     page.reload()
     assert page.evaluate("S.habits[4].n") == "Make a video"
     assert page.evaluate("[streak(S.habits[4]), count(TODAY - 2), total(TODAY - 2)]") == [5, 2, 8]
+
+
+def test_opening_plays_and_a_finished_to_do_leaves_the_list(page):
+    assert page.locator("#open").count() == 0
+    page.fill("#todoadd input", "Buy flowers")
+    page.press("#todoadd input", "Enter")
+    page.click("#todo .tick")
+    assert page.evaluate("sparks.length") > 20
+    assert page.locator("#todo .tick").count() == 0
+    page.click("#tdone")
+    assert page.locator("#todo .tick").count() == 1
+    page.reload()
+    assert page.locator("#open").count() == 1
+    page.locator("#open").wait_for(state="detached")
+
+
+def test_no_motion_when_it_is_turned_off(page):
+    page.evaluate("S.motion = 'off'; all()")
+    page.reload()
+    assert page.locator("#open").count() == 0

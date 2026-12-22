@@ -130,24 +130,29 @@ $('#sort').onclick = () => {
   $('#dump').value = '';
   all();
 };
+let showDone = false;
 function drawTodo() {
-  const n = S.todos.filter((t) => !t.done).length;
-  $('#todoc').textContent = S.todos.length ? n + ' left' : '';
+  const open = S.todos.filter((t) => !t.done),
+    old = S.todos.filter((t) => t.done),
+    row = (t) =>
+      `<div class="trow">${tick('t' + t.id, t.done, t.t)}<button class="x" data-del="${t.id}" aria-label="Delete ${esc(t.t)}">&times;</button></div>`;
+  $('#todoc').textContent = open.length ? open.length + ' left' : '';
   put(
     '#todo',
-    S.todos.length
-      ? S.todos
-          .map(
-            (t) =>
-              `<div class="trow">${tick('t' + t.id, t.done, t.t)}<button class="x" data-del="${t.id}" aria-label="Delete ${esc(t.t)}">&times;</button></div>`,
-          )
-          .join('')
-      : '<p class="empty">Nothing on your list.</p>',
+    (open.map(row).join('') ||
+      `<p class="empty">${old.length ? 'All done. Nice work.' : 'Nothing on your list.'}</p>`) +
+      (old.length
+        ? `<button class="lnk" id="tdone" aria-expanded="${showDone}">${showDone ? 'Hide' : 'Show'} ${old.length} done</button>${showDone ? old.map(row).join('') : ''}`
+        : ''),
   );
 }
 $('#todo').onclick = (e) => {
   const d = e.target.closest('[data-del]'),
     b = e.target.closest('.tick');
+  if (e.target.id == 'tdone') {
+    showDone = !showDone;
+    return drawTodo();
+  }
   if (d) return drop('todos', (t) => t.id == d.dataset.del);
   if (b) {
     const t = S.todos.find((t) => 't' + t.id == b.dataset.k);

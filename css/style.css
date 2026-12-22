@@ -6,6 +6,7 @@
 
 :root {
   color-scheme: dark;
+  background: #060a18;
 }
 * {
   box-sizing: border-box;
@@ -1622,7 +1623,7 @@ option {
   min-height: 116px;
 }
 body[data-look='aurora'] {
-  background: #070b18;
+  background: none;
 }
 #bg {
   position: fixed;
@@ -2068,5 +2069,177 @@ dialog .tyr input[type='color'] {
   .hbr .hbn {
     grid-column: 1/-1;
     order: 1;
+  }
+}
+
+/* ===== frame: a slim menu on the side, frosted cards, and the opening ===== */
+@property --r {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+#open {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, #17385c, #0a1330 45%, #060a18 75%);
+  -webkit-mask: radial-gradient(
+    circle at var(--x, 50%) var(--y, 50%),
+    #0000 var(--r),
+    #000 calc(var(--r) + 1px)
+  );
+  mask: radial-gradient(circle at var(--x, 50%) var(--y, 50%), #0000 var(--r), #000 calc(var(--r) + 1px));
+}
+#open > div {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 84px;
+  transform: translate(-50%, -50%);
+}
+#open rect {
+  transform-box: fill-box;
+  transform-origin: bottom;
+}
+#open b {
+  position: absolute;
+  inset: calc(50% + 56px) 0 auto;
+  text-align: center;
+  font: 600 24px var(--disp);
+}
+#sparks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 60;
+  pointer-events: none;
+}
+.slots,
+.slots > span {
+  display: inline-block;
+  height: 1.2em;
+  line-height: 1.2;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.slots i,
+.slots u {
+  display: block;
+  font-style: normal;
+  text-decoration: none;
+  height: 1.2em;
+}
+.slots i {
+  will-change: transform;
+}
+body[data-look='aurora'] .c:not(.scene) {
+  background: linear-gradient(155deg, #ffffff24, #ffffff0f 60%);
+  border-color: #ffffff29;
+}
+.navhi {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 18px;
+  background: var(--gold);
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.3, 0.5, 1),
+    width 0.3s;
+}
+body[data-look] .nav button {
+  position: relative;
+  transition: color 0.25s;
+}
+body[data-look] .nav button[aria-current='page'] {
+  background: none;
+  color: var(--ongold);
+}
+.btn,
+.habit,
+.chips button,
+.cupb button {
+  transition:
+    transform 0.18s,
+    background 0.2s;
+}
+:is(.btn, .chips button, .cupb button):active {
+  transform: scale(0.95);
+}
+.habit:hover {
+  transform: translateY(-3px);
+}
+.habit:active {
+  transform: scale(0.97);
+}
+dialog[open] {
+  animation: rise 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1);
+}
+#toast:not([hidden]) {
+  animation: toastin 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+  }
+}
+@keyframes toastin {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+}
+[data-motion='off'] :is(dialog, #toast, .habit, .btn, .navhi, .bar i) {
+  animation: none;
+  transition: none;
+}
+@media (min-width: 761px) {
+  body[data-look='aurora'] .nav {
+    inset: 18px auto 18px 18px;
+    width: 88px;
+    transform: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    padding: 10px 8px;
+    border-radius: 34px;
+    background: linear-gradient(180deg, #ffffff26, #ffffff0f);
+    border: 1px solid #ffffff29;
+    backdrop-filter: blur(18px);
+  }
+  body[data-look='aurora'] .nav .logo {
+    display: grid !important;
+    margin: 6px 0 auto;
+  }
+  .nav .logo svg {
+    width: 34px;
+  }
+  body[data-look='aurora'] .nav button {
+    width: 100%;
+    padding: 9px 2px;
+    border-radius: 18px;
+  }
+  #set {
+    margin-top: auto;
+  }
+  body[data-look='aurora'] main {
+    margin-left: 106px;
+    padding: 22px 28px 50px;
+  }
+  #toast {
+    bottom: 34px;
+  }
+}
+@media (min-width: 761px) and (max-height: 680px) {
+  body[data-look='aurora'] .nav button {
+    padding: 5px 2px;
+    font-size: 11px;
+  }
+}
+@media (max-width: 760px) {
+  .navhi {
+    border-radius: 12px;
   }
 }

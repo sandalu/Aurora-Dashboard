@@ -21,6 +21,7 @@ const SC = [
   ],
 ];
 $('.nav').innerHTML =
+  `<span class="logo">${MARK}</span><span class="navhi" aria-hidden="true"></span>` +
   SC.map((s) => `<button data-go="${s[0]}">${ic(s[2])}${s[1]}</button>`).join('') +
   `<button id="set">${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}Settings</button>`;
 $('#set').onclick = settings;
@@ -31,7 +32,17 @@ function go(s) {
     b.dataset.go == s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
   );
   scrollTo(0, 0);
+  slideNav();
+  if (!$('#open')) arrive();
 }
+/* the light behind the open screen's button slides to it */
+function slideNav() {
+  const b = $('.nav [aria-current]'),
+    h = $('.navhi');
+  if (!b) return;
+  h.style.cssText = `width:${b.offsetWidth}px;height:${b.offsetHeight}px;transform:translate(${b.offsetLeft}px,${b.offsetTop}px)`;
+}
+addEventListener('resize', slideNav);
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-go]');
   b && go(b.dataset.go);
@@ -67,7 +78,10 @@ drawSky();
 getWx();
 go('today');
 setInterval(getWx, 1800000);
-if (!raw) welcome();
+opening(() => {
+  slideNav();
+  if (!raw) welcome();
+});
 const tickOver = () => {
   if (today() != TODAY) {
     if (!ft && !$('#dlg').open) location.reload();

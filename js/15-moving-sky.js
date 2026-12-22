@@ -9,7 +9,7 @@ const HUE = [
     [125, 240, 168],
     [79, 216, 208],
   ],
-  lvl = Array(12).fill(0.1);
+  lvl = Array(12).fill(0);
 let glow = 0,
   clk = 0,
   last = 0,
