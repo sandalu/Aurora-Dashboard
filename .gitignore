@@ -1,0 +1,9 @@
+dist/
+__pycache__/
+.pytest_cache/
+.venv/
+node_modules/
+
+# Never commit personal data or backups
+*backup*.json
+.env

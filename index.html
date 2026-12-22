@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en-AU">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Aurora, a planner that lights up</title>
+    <meta
+      name="description"
+      content="A personal planner with habits, a week calendar, pay, grades and a goal tree. Your data stays in your browser."
+    />
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body data-look="aurora">
+    <canvas id="bg" width="128" height="72" aria-hidden="true"></canvas>
+    <div id="stars" aria-hidden="true"></div>
+    <nav class="nav" aria-label="Screens"></nav>
+    <main>
+      <div id="warn" role="alert" hidden></div>
+      <div class="screen" id="today">
+        <div class="grid">
+          <section class="c scene">
+            <div class="art" id="art"></div>
+            <div id="wxo"></div>
+            <div class="greet">
+              <h1 id="hello"></h1>
+              <p id="gsub"></p>
+              <p id="gbloom"></p>
+            </div>
+            <div class="yearleft">
+              <b class="num" id="yl"></b>
+              <div class="bar"><i id="ylb"></i></div>
+              <span class="sm" id="yln"></span>
+            </div>
+          </section>
+          <section class="c" style="--s: 5">
+            <header>
+              <h2>Today's plan</h2>
+              <span class="row"
+                ><span class="soft sm" id="plancount"></span><button class="lnk" id="sickb"></button
+              ></span>
+            </header>
+            <div id="plan"></div>
+            <form id="planadd" style="margin-top: 10px">
+              <input type="text" aria-label="Add to today" placeholder="Add to today, like Call home 8pm" />
+            </form>
+          </section>
+          <section class="c" style="--s: 4">
+            <header><h2>Clear your head</h2></header>
+            <textarea
+              id="dump"
+              rows="7"
+              aria-label="Everything on your mind, one per line"
+              placeholder="One thing per line&#10;dentist fri 4pm&#10;work shift sat 7am to 12pm&#10;lecture every mon 9am to 11am&#10;buy flowers"
+            ></textarea>
+            <div class="row" style="margin-top: 10px">
+              <span class="soft sm grow"
+                >Lines with a day or time go to your calendar. The rest go to your list.</span
+              ><button class="btn main" id="sort">Sort it</button>
+            </div>
+            <p class="note sm" id="sorted" role="status"></p>
+          </section>
+          <section class="c" style="--s: 3">
+            <header><h2>Today so far</h2></header>
+            <div class="ring" id="ring"></div>
+            <div id="parts"></div>
+          </section>
+          <section class="c big" style="--s: 8">
+            <header>
+              <h2>Habits</h2>
+              <span class="row"
+                ><span class="chips" id="hday"
+                  ><button data-d="0">Today</button><button data-d="1">Yesterday</button></span
+                ><button class="lnk" id="hedit">Edit</button></span
+              >
+            </header>
+            <div class="habits" id="habits"></div>
+          </section>
+          <section class="c water" style="--s: 4" id="water">
+            <header>
+              <h2>Water</h2>
+              <span class="row"
+                ><span class="num" id="wcount"></span><button class="lnk" id="wedit">Edit</button></span
+              >
+            </header>
+            <div class="wtop">
+              <svg viewBox="0 0 220 230" aria-hidden="true">
+                <defs>
+                  <clipPath id="gc">
+                    <path d="M52 62 L66 212 Q67 220 76 220 H134 Q143 220 144 212 L158 62Z" />
+                  </clipPath>
+                  <linearGradient id="wg" x1="0" x2="0" y1="0" y2="1">
+                    <stop stop-color="#8fd6f5" />
+                    <stop offset="1" stop-color="#2f7fb8" />
+                  </linearGradient>
+                </defs>
+                <rect id="stream" x="102" y="38" width="6" height="176" rx="3" fill="#a9e2fa" />
+                <g clip-path="url(#gc)">
+                  <g id="wl">
+                    <path d="M40 70 Q72 62 105 70 T170 70 V400 H40Z" fill="url(#wg)" />
+                    <rect
+                      x="72"
+                      y="86"
+                      width="26"
+                      height="26"
+                      rx="6"
+                      fill="#d9f3ff"
+                      opacity=".45"
+                      transform="rotate(12 85 99)"
+                    />
+                    <rect
+                      x="108"
+                      y="80"
+                      width="24"
+                      height="24"
+                      rx="6"
+                      fill="#d9f3ff"
+                      opacity=".4"
+                      transform="rotate(-14 120 92)"
+                    />
+                  </g>
+                </g>
+                <path
+                  d="M52 62 L66 212 Q67 220 76 220 H134 Q143 220 144 212 L158 62"
+                  fill="none"
+                  stroke="#c9ecf7"
+                  stroke-opacity=".7"
+                  stroke-width="3"
+                />
+                <path
+                  d="M66 78 L76 196"
+                  stroke="#fff"
+                  stroke-opacity=".35"
+                  stroke-width="5"
+                  stroke-linecap="round"
+                />
+                <g id="jug">
+                  <path
+                    d="M112 14 H172 L166 66 Q165 72 158 72 H128 Q121 72 120 66 L117 28Z"
+                    fill="#7cc4e6"
+                    fill-opacity=".55"
+                    stroke="#d6f1fb"
+                    stroke-width="2.5"
+                  />
+                  <path d="M171 24 q22 2 17 22 q-3 12 -20 11" fill="none" stroke="#d6f1fb" stroke-width="4" />
+                </g>
+              </svg>
+              <div class="cupb" id="cups"></div>
+            </div>
+            <form class="row" id="wadd" style="margin: 12px 0 10px !important">
+              <input
+                type="number"
+                min="1"
+                max="3000"
+                inputmode="numeric"
+                aria-label="Other amount in ml"
+                placeholder="Other amount in ml"
+                required
+              /><button class="btn main">Add</button>
+            </form>
+            <div class="chips" id="wlog"></div>
+            <p class="soft sm" id="wleft" style="margin-top: 9px"></p>
+          </section>
+          <section class="c sleep" style="--s: 4">
+            <header>
+              <h2>Sleep</h2>
+              <span class="soft sm">Drag the moon</span>
+            </header>
+            <div id="sleep"></div>
+          </section>
+          <section class="c" style="--s: 4">
+            <header>
+              <h2>Gym</h2>
+              <span class="row"
+                ><span class="soft sm" id="gymc"></span><button class="lnk" id="gedit">Edit</button></span
+              >
+            </header>
+            <div class="chips" id="gplan"></div>
+            <div id="gym" style="margin-top: 8px"></div>
+          </section>
+          <section class="c" style="--s: 4">
+            <header>
+              <h2>Focus tower</h2>
+              <span class="soft sm">One floor per minute</span>
+            </header>
+            <div class="tower">
+              <svg id="tw" viewBox="0 0 104 228" aria-hidden="true"></svg>
+              <div>
+                <div class="big1 num" id="ftime"></div>
+                <p class="sm" id="fnote" style="margin: 8px 0 14px"></p>
+                <button class="btn main" id="fgo" style="width: 100%"></button
+                ><button class="btn" id="freset" style="width: 100%; margin-top: 8px">Reset</button>
+              </div>
+            </div>
+          </section>
+          <section class="c" style="--s: 4">
+            <header><h2>Check in</h2></header>
+            <span id="ml">Mood</span>
+            <div class="pills" role="radiogroup" aria-labelledby="ml" id="mood"></div>
+            <span id="el">Energy</span>
+            <div class="pills" role="radiogroup" aria-labelledby="el" id="energy"></div>
+            <p class="soft sm" id="moodnote"></p>
+          </section>
+          <section class="c" style="--s: 4">
+            <header>
+              <h2>To do</h2>
+              <span class="soft sm" id="todoc"></span>
+            </header>
+            <div id="todo"></div>
+            <form id="todoadd" style="margin-top: 8px">
+              <input type="text" aria-label="Add a to do" placeholder="Add a to do" />
+            </form>
+          </section>
+          <section class="c" style="--s: 4">
+            <header>
+              <h2>Uni deadlines</h2>
+              <button class="lnk" id="dueadd">Add</button>
+            </header>
+            <div id="due"></div>
+          </section>
+          <section class="c" style="--s: 4">
+            <header>
+              <h2>Weather</h2>
+              <span class="soft sm" id="wsrc"></span>
+            </header>
+            <div class="row">
+              <span class="big1 num" id="wtemp"></span
+              ><span><span id="wsay"></span><br /><span class="soft sm" id="wnote"></span></span>
+            </div>
+            <div class="wxr sm" id="wnext"></div>
+            <div class="chips mt" id="wchips">
+              <button data-w="live">Live</button><button data-w="clear">Clear</button
+              ><button data-w="cloud">Cloud</button><button data-w="rain">Rain</button
+              ><button data-w="storm">Storm</button><button data-w="fog">Fog</button>
+            </div>
+            <p class="soft sm" style="margin-top: 10px">
+              Weather by
+              <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="color: inherit"
+                >Open-Meteo</a
+              >
+            </p>
+          </section>
+          <section class="c" style="--s: 4">
+            <header><h2>Streaks</h2></header>
+            <div id="streaks"></div>
+          </section>
+          <section class="c" style="--s: 4">
+            <header><h2>One line a day</h2></header>
+            <textarea
+              id="line"
+              rows="2"
+              aria-label="One line about today"
+              placeholder="What is worth remembering about today?"
+            ></textarea>
+            <div id="lines"></div>
+          </section>
+          <section class="c big" style="--s: 12">
+            <header>
+              <h2>Your goals</h2>
+              <button class="lnk" data-go="goals">Open the goal map</button>
+            </header>
+            <div class="goalbars" id="goalbars"></div>
+          </section>
+        </div>
+      </div>
+      <div class="screen" id="week" hidden>
+        <div class="pagehead row">
+          <h1 class="grow" id="weekname"></h1>
+          <button class="btn" id="wnow">This week</button><button class="btn" id="wprev">Previous</button
+          ><button class="btn" id="wnext2">Next</button>
+        </div>
+        <div class="grid">
+          <section class="c big">
+            <header>
+              <div class="legend sm" id="legend"></div>
+              <span class="row"
+                ><button class="btn" id="wcopy">Copy last week</button
+                ><button class="btn main" id="evadd">Add event</button></span
+              >
+            </header>
+            <div class="calwrap">
+              <div class="cal">
+                <span></span>
+                <div class="days" id="days"></div>
+                <div class="hours" id="hours"></div>
+                <div id="cal"></div>
+              </div>
+            </div>
+            <p class="soft sm" style="margin-top: 10px">
+              Click an empty time to add. Click a block to edit it. Drag a block to move it, or drag its
+              bottom edge to change the finish.
+            </p>
+          </section>
+          <section class="c big">
+            <header>
+              <h2>Where your hours go</h2>
+              <span class="row"
+                ><span class="soft sm" id="htotal"></span
+                ><button class="lnk" id="tedit">Edit targets</button></span
+              >
+            </header>
+            <div id="hbars"></div>
+          </section>
+          <section class="c" style="--s: 6">
+            <header>
+              <h2>Pay tracker</h2>
+              <button class="lnk" id="pedit">Add a job</button>
+            </header>
+            <div id="pay"></div>
+          </section>
+          <section class="c" style="--s: 6">
+            <header>
+              <h2>Sunday review</h2>
+              <span class="soft sm" id="rvw"></span>
+            </header>
+            <div class="stat3" id="rvs"></div>
+            <div id="rvf">
+              <label>What went well?<textarea rows="2" data-r="0"></textarea></label
+              ><label>What slipped?<textarea rows="2" data-r="1"></textarea></label
+              ><label>One focus for next week<textarea rows="2" data-r="2"></textarea></label>
+            </div>
+            <button class="btn main" id="rvn">Plan next week</button>
+          </section>
+        </div>
+      </div>
+      <div class="screen" id="goals" hidden>
+        <div class="pagehead row"><h1 class="grow">Your goals, mapped out</h1></div>
+        <div class="grid">
+          <section class="c big" id="mapcard">
+            <header>
+              <span class="row" style="flex-wrap: wrap"
+                ><button class="btn" id="mapback" hidden>Back to all goals</button
+                ><span class="soft" id="maph"></span></span
+              ><span class="row"
+                ><b class="sm" id="mapn"></b><button class="btn" id="medit">Edit</button
+                ><button class="btn" id="mcancel" hidden>Cancel</button
+                ><button class="btn main" id="msave" hidden>Save</button></span
+              >
+            </header>
+            <div class="mapwrap"><svg id="map"></svg></div>
+          </section>
+          <section class="c big">
+            <header>
+              <h2>Grades tracker</h2>
+              <span class="row"
+                ><b class="sm" id="gavg"></b><button class="lnk" id="gpass"></button
+                ><button class="lnk" id="gradd">Add a unit</button></span
+              >
+            </header>
+            <div style="overflow-x: auto"><div id="grades"></div></div>
+            <p class="soft sm" style="margin-top: 12px">
+              Set % marked to 100 when your final mark is out. If you passed, the unit completes in your goal
+              map.
+            </p>
+          </section>
+        </div>
+      </div>
+      <div class="screen" id="videos" hidden>
+        <div class="pagehead row">
+          <h1 class="grow">Video planner</h1>
+          <button class="btn main" id="vadd">Add video</button>
+        </div>
+        <div class="grid">
+          <section class="c big">
+            <header>
+              <div class="legend sm" id="chl"></div>
+              <span class="soft sm">Drag a video, or tap Move on</span>
+            </header>
+            <div class="board" id="board"></div>
+          </section>
+          <section class="c big">
+            <header>
+              <h2>Posting this week</h2>
+              <span class="soft sm">Tap to change: empty, scheduled, posted</span>
+            </header>
+            <div class="posts" id="posts"></div>
+          </section>
+        </div>
+      </div>
+      <div class="screen" id="roads" hidden>
+        <div class="pagehead"><h1>Your two roads</h1></div>
+        <div class="grid">
+          <section class="c big">
+            <header>
+              <h2>Road to PR</h2>
+              <span class="soft sm" id="cnt_pr"></span>
+            </header>
+            <div class="nextup" id="next_pr"></div>
+            <div class="roadw"><svg id="road_pr" viewBox="0 0 1120 330"></svg></div>
+          </section>
+          <section class="c big">
+            <header>
+              <h2>Points check</h2>
+              <span class="soft sm">For the 189, 190 and 491 visas</span>
+            </header>
+            <div class="row">
+              <span class="big1 num" id="ptt"></span
+              ><span class="grow"
+                ><span class="bar" style="display: block; height: 10px"><i id="ptb"></i></span
+                ><span class="sm" id="ptn" style="display: block; margin-top: 7px"></span
+              ></span>
+            </div>
+            <div class="fields" id="ptf"></div>
+            <p class="soft sm">
+              Points table checked December 2026. Rules change, so confirm with Home Affairs or a registered
+              migration agent.
+            </p>
+          </section>
+          <section class="c big">
+            <header>
+              <h2>Road to PhD</h2>
+              <span class="soft sm" id="cnt_phd"></span>
+            </header>
+            <div class="nextup" id="next_phd"></div>
+            <div class="roadw"><svg id="road_phd" viewBox="0 0 1120 330"></svg></div>
+          </section>
+          <section class="c" style="--s: 5">
+            <header>
+              <h2>Universities and supervisors</h2>
+              <button class="lnk" id="uadd">Add</button>
+            </header>
+            <div id="unis"></div>
+            <p class="soft sm" style="margin-top: 8px">Tap a status to move it forward.</p>
+          </section>
+          <section class="c" style="--s: 7">
+            <header><h2>Proposal draft</h2></header>
+            <textarea
+              id="prop"
+              rows="8"
+              aria-label="Proposal draft"
+              placeholder="Start with one question you want to answer."
+            ></textarea>
+            <div class="bar" style="margin: 12px 0 6px"><i id="propb"></i></div>
+            <span class="soft sm" id="propn"></span>
+          </section>
+        </div>
+      </div>
+      <div class="screen" id="year" hidden>
+        <div class="pagehead row">
+          <h1 class="grow">Your year, lighting up</h1>
+          <button class="btn" id="yprev" aria-label="Previous year">Previous</button
+          ><button class="btn" id="ynext" aria-label="Next year">Next</button>
+        </div>
+        <div class="grid">
+          <section class="c big">
+            <header>
+              <h2 id="yname"></h2>
+              <button class="btn" id="replay">Replay my year</button>
+            </header>
+            <div class="yearwrap"><div class="year" id="yeargrid"></div></div>
+            <div class="scale sm soft" id="scale"></div>
+          </section>
+          <section class="c" style="--s: 7">
+            <header>
+              <h2>Life balance</h2>
+              <span class="soft sm">Last 4 weeks against your weekly targets</span>
+            </header>
+            <div id="balance"></div>
+          </section>
+        </div>
+      </div>
+    </main>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="dlg">
+      <form id="df" method="dialog">
+        <h2 id="dt"></h2>
+        <div id="db"></div>
+        <p class="err" id="de" role="alert"></p>
+        <div class="acts" id="da"></div>
+      </form>
+    </dialog>
+    <input type="file" id="imp" accept="application/json,.json" hidden aria-label="Backup file" />
+    <div id="play" hidden role="dialog" aria-label="Year replay">
+      <div id="pm"></div>
+      <div id="pg"></div>
+      <p id="ps" style="font-size: 20px"></p>
+      <button class="btn" id="pclose">Close</button>
+    </div>
+    <div class="tip" id="tip" hidden></div>
+    <script src="js/01-helpers.js"></script>
+    <script src="js/02-dates.js"></script>
+    <script src="js/03-storage.js"></script>
+    <script src="js/04-dialog.js"></script>
+    <script src="js/05-events.js"></script>
+    <script src="js/06-habits.js"></script>
+    <script src="js/07-today.js"></script>
+    <script src="js/08-focus.js"></script>
+    <script src="js/09-weather.js"></script>
+    <script src="js/10-week.js"></script>
+    <script src="js/11-goals-and-grades.js"></script>
+    <script src="js/12-videos.js"></script>
+    <script src="js/13-roads.js"></script>
+    <script src="js/14-year.js"></script>
+    <script src="js/15-moving-sky.js"></script>
+    <script src="js/16-settings.js"></script>
+    <script src="js/17-start.js"></script>
+  </body>
+</html>

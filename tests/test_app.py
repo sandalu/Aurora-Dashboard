@@ -1,0 +1,140 @@
+"""Browser tests. Run with: pytest
+
+Set CHROME_PATH to use an installed Chrome instead of Playwright's own browser.
+"""
+
+import datetime as dt
+import json
+import os
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+URL = (Path(__file__).parent.parent / "index.html").as_uri()
+NOW = dt.datetime(2027, 3, 9, 22, 0, tzinfo=dt.timezone.utc)  # Wednesday 10 March 2027, 9am in Sydney
+
+
+@pytest.fixture(scope="session")
+def browser():
+    with sync_playwright() as p:
+        b = p.chromium.launch(executable_path=os.environ.get("CHROME_PATH") or None, args=["--no-sandbox"])
+        yield b
+        b.close()
+
+
+@pytest.fixture
+def page(browser):
+    ctx = browser.new_context(viewport={"width": 1500, "height": 950}, timezone_id="Australia/Sydney")
+    ctx.route("**/*open-meteo.com/**", lambda r: r.abort())
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.clock.install(time=NOW)
+    page.goto(URL)
+    page.fill("[name=name]", "Alex")
+    page.click("#da .main")
+    yield page
+    assert errors == []
+    ctx.close()
+
+
+def test_first_visit_asks_for_a_name(page):
+    assert page.inner_text("#hello") == "Good morning, Alex"
+
+
+def test_data_is_kept_after_reload(page):
+    page.click("#cups button >> nth=2")
+    page.reload()
+    assert not page.evaluate("$('#dlg').open")
+    assert page.evaluate("ml()") == 600
+
+
+def test_quick_text_goes_to_the_right_place(page):
+    page.fill("#dump", "dentist fri 4pm\nbuy flowers\nlecture every mon 9am to 11am")
+    page.click("#sort")
+    events = page.evaluate("S.events.map(e => [e.title, iso(e.day), e.start, e.dur])")
+    assert ["Dentist", "2027-03-12", 16, 0.5] in events
+    assert sum(e[0] == "Lecture" for e in events) == 12
+    assert page.evaluate("S.todos.map(t => t.t)") == ["Buy flowers"]
+
+
+def test_pay_uses_the_evening_rate_and_real_finish_time(page):
+    page.evaluate("""() => {
+        Object.assign(S.jobs[0], { a: 30, b: 36, from: 18 });
+        S.events.push({ id: nid(), day: TODAY, start: 14, dur: 4, title: 'Shift', kind: 'shift', done: false, job: 1 });
+        all();
+    }""")
+    assert page.evaluate("payFor(S.events[0]).m") == 120
+    page.click("[data-fi]")
+    page.click('#fch [data-h="2"]')
+    page.click("#da .main")
+    assert page.evaluate("payFor(S.events[0]).m") == 120 + 72
+
+
+def test_sick_day_cancels_plans_and_keeps_streaks(page):
+    page.evaluate("""() => {
+        for (let d = TODAY - 3; d < TODAY; d++) W(d).h = { 2: true };
+        S.events.push({ id: nid(), day: TODAY, start: 14, dur: 4, title: 'Shift', kind: 'shift', done: false });
+        all();
+    }""")
+    page.click("#sickb")
+    page.click("#da .main")
+    assert page.evaluate("S.events[0].x") == "sick"
+    assert page.evaluate("streak(2)") == 3
+
+
+def test_passing_a_unit_completes_it_in_the_goal_map(page):
+    page.click(".nav [data-go=goals]")
+    page.click("#medit")
+    page.click("#map [data-k=s0_0]")
+    page.click('#map [data-k="+"]')
+    page.keyboard.type("Statistics")
+    page.click("#da .main")
+    page.click("#msave")
+    page.fill("#grades [data-f=m]", "72")
+    page.fill("#grades [data-f=w]", "100")
+    page.press("#grades [data-f=w]", "Enter")
+    assert page.evaluate("fin(S.goals[0].s[0])")
+
+
+def test_cancel_in_edit_mode_restores_the_map(page):
+    page.click(".nav [data-go=goals]")
+    before = page.evaluate("JSON.stringify(S.goals)")
+    page.click("#medit")
+    page.click("#map [data-k=a0]")
+    page.fill("[name=t]", "Extra")
+    page.click("#da .main")
+    page.click("#mcancel")
+    page.click("#mcancel")
+    assert page.evaluate("JSON.stringify(S.goals)") == before
+
+
+def test_typed_text_is_never_run_as_html(page):
+    page.fill("#todoadd input", "<img src=x onerror=alert(1)>")
+    page.press("#todoadd input", "Enter")
+    assert page.locator("#todo img").count() == 0
+
+
+def test_damaged_data_is_kept_as_a_copy(page):
+    page.evaluate("localStorage.setItem(KEY, '{bad')")
+    page.reload()
+    assert page.is_visible("#warn")
+    assert page.evaluate("localStorage.getItem(KEY + '-old')") == "{bad"
+
+
+def test_fits_a_phone(page):
+    page.set_viewport_size({"width": 390, "height": 844})
+    for screen in ["today", "week", "goals", "videos", "year"]:
+        page.click(f".nav [data-go={screen}]")
+        assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+
+def test_city_search(page):
+    page.route("**/geocoding-api.open-meteo.com/**", lambda r: r.fulfill(
+        status=200, headers={"access-control-allow-origin": "*"},
+        body=json.dumps({"results": [{"name": "Perth", "latitude": -31.9, "longitude": 115.8, "country": "Australia"}]})))
+    page.click("#set")
+    page.fill("[name=city]", "perth")
+    page.click("#da .main")
+    page.wait_for_function("S.city && S.city.n === 'Perth'")

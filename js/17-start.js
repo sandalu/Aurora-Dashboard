@@ -1,0 +1,82 @@
+/* ---------- navigation ---------- */
+const ic = (p) =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const SC = [
+  [
+    'today',
+    'Today',
+    '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+  ],
+  ['week', 'Week', '<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
+  [
+    'goals',
+    'Goals',
+    '<circle cx="12" cy="12" r="3.5"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="17" cy="19" r="2"/><path d="M6.5 6.5l3 3M17.3 7.2l-2.6 2.4M16 17.3l-2.2-2.6"/>',
+  ],
+  ['videos', 'Videos', '<rect x="4" y="5" width="16" height="14" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>'],
+  ['roads', 'Roads', '<path d="M8 21L10.5 3M16 21L13.5 3M12 5v2M12 11v2M12 17v2"/>'],
+  [
+    'year',
+    'Year',
+    '<path d="M5 5h3v3H5zM10.5 5h3v3h-3zM16 5h3v3h-3zM5 10.5h3v3H5zM10.5 10.5h3v3h-3zM16 10.5h3v3h-3zM5 16h3v3H5zM10.5 16h3v3h-3z"/>',
+  ],
+];
+$('.nav').innerHTML =
+  SC.map((s) => `<button data-go="${s[0]}">${ic(s[2])}${s[1]}</button>`).join('') +
+  `<button id="set">${ic('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>')}Settings</button>`;
+$('#set').onclick = settings;
+function go(s) {
+  if (em) mode(false);
+  SC.forEach((x) => ($('#' + x[0]).hidden = x[0] != s));
+  $$('.nav [data-go]').forEach((b) =>
+    b.dataset.go == s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
+  );
+  scrollTo(0, 0);
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-go]');
+  b && go(b.dataset.go);
+});
+function drawNav() {
+  for (const k in S.show) $(`.nav [data-go=${k}]`).hidden = !S.show[k];
+}
+function all() {
+  save();
+  drawNav();
+  drawHabits();
+  drawToday();
+  drawTodo();
+  drawWater();
+  drawSleep();
+  drawGym();
+  drawMood();
+  drawDue();
+  drawLines();
+  drawWeek();
+  drawGoals();
+  drawVids();
+  drawYear();
+  drawUnis();
+}
+art();
+all();
+drawGrades();
+drawRoads();
+drawF();
+drawSky();
+getWx();
+go('today');
+setInterval(getWx, 1800000);
+if (!raw) welcome();
+const tickOver = () => {
+  if (today() != TODAY) {
+    if (!ft && !$('#dlg').open) location.reload();
+  } else {
+    drawToday();
+    if (!dg) drawWeek();
+  }
+};
+setInterval(tickOver, 60000);
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) tickOver();
+});

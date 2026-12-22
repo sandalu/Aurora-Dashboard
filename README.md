@@ -1,0 +1,77 @@
+# Aurora
+
+A personal planner that lights up as you finish things. Every habit you complete adds a light to a moving night sky, and every goal grows like a skill tree in a game.
+
+It runs in the browser with no account and no server. Your data never leaves your browser.
+
+![Today screen](docs/today.png)
+
+## What it does
+
+| Screen | Features |
+| --- | --- |
+| **Today** | Plan, habits with streaks, water in ml, sleep, gym sets, focus timer, mood, live weather |
+| **Week** | Drag and drop calendar, repeating events, longer or cancelled shifts, sick days, pay for each job |
+| **Goals** | A goal tree with sub goals and steps, linked to a grades tracker |
+| **Videos** | A board and posting schedule for people who make videos |
+| **Year** | Every day of the year in one picture, with a replay |
+
+Some details I care about:
+
+* Type `lecture every mon 9am to 11am` and it lands in the calendar for 12 weeks.
+* If a shift runs long, the app updates your pay and offers to move whatever it now overlaps.
+* Sick days pause your streaks instead of breaking them.
+* When a unit reaches a passing final mark, it completes itself in the goal tree.
+
+| Week | Goals |
+| --- | --- |
+| ![Week](docs/week.png) | ![Goals](docs/goals.png) |
+
+## Run it
+
+Download the project and open `index.html` in Chrome or Edge. There is nothing to install.
+
+To make one file that you can copy anywhere:
+
+```bash
+python build.py
+```
+
+## How it is built
+
+Plain HTML, CSS and JavaScript, with no framework and no dependencies at runtime.
+
+* **SVG** draws the goal tree, which makes room for itself as it grows.
+* **Canvas** draws the northern lights at a small size and stretches them, so the animation stays light.
+* **localStorage** keeps the data, with backup and restore as a JSON file.
+* **[Open-Meteo](https://open-meteo.com/)** provides the weather.
+
+```
+index.html        page structure
+css/style.css     look and layout
+js/               one file for each part of the app, loaded in order
+build.py          joins everything into one HTML file
+tests/            browser tests
+```
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+playwright install chromium
+pytest
+```
+
+## Privacy
+
+Everything you type is saved only in your own browser. The app contacts Open-Meteo for the weather, and only after you enter a city.
+
+## Next steps
+
+* Sign in and sync between devices, with a FastAPI and PostgreSQL backend
+* Docker and cloud deployment
+* Insights, such as how sleep relates to finished habits
+
+## Credits
+
+I planned the features and directed the design. The planner apps Yearline and Softhour gave me the first ideas for the look. The font is [Figtree](https://github.com/erikdkennedy/figtree), under the SIL Open Font License.
