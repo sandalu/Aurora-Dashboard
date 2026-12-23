@@ -698,12 +698,59 @@ def test_tour_visits_every_screen(page, size):
     page.click("#set")
     page.click("#da >> text=Show me around")
     seen = []
-    for _ in range(9):
+    for _ in range(10):
         page.wait_for_timeout(80)
         seen.append(page.evaluate("$('main > .screen:not([hidden])').id"))
         tip = page.locator("#gtip").bounding_box()
         assert tip["y"] >= 0 and tip["y"] + tip["height"] <= size[1]
         assert tip["x"] >= 0 and tip["x"] + tip["width"] <= size[0]
         page.click("#gtip .main")
-    assert seen == ["today"] * 4 + ["week", "goals", "money", "overview", "today"]
+    assert seen == ["today"] * 4 + ["week", "goals", "money", "overview", "today", "today"]
     assert not page.is_visible("#guide")
+
+
+def quick(page, text):
+    page.keyboard.press("/")
+    page.fill("#qi", text)
+
+
+def test_quick_add_puts_things_in_the_right_place(page):
+    page.click("nav >> text=Goals")
+    quick(page, "Dentist fri 4pm")
+    assert page.inner_text("#qsay") == "Dentist. Friday 12 March at 4pm."
+    page.keyboard.press("Enter")
+    quick(page, "$12.50 lunch yesterday")
+    page.keyboard.press("Enter")
+    assert page.evaluate("[S.spend[0].t, S.spend[0].a, S.spend[0].day - TODAY]") == ["Lunch", 12.5, -1]
+    page.click("#toast button")
+    assert page.evaluate("S.spend.length") == 0
+    # you can choose another place than the one it suggests
+    quick(page, "30 fuel")
+    page.click("#qto >> text=Money")
+    page.click("#qgo")
+    quick(page, "Call mum at 5pm")
+    page.click("#qto >> text=To do")
+    page.click("#qgo")
+    assert page.evaluate("[S.events.length, S.spend[0].a, S.spend[0].cat, S.todos[0].t]") == [1, 30, "move", "Call mum at 5pm"]
+
+
+def test_search_finds_things_and_opens_them(page):
+    quick(page, "Dentist fri 4pm")
+    page.keyboard.press("Enter")
+    page.keyboard.press("Control+k")
+    page.fill("#qi", "dent")
+    assert "Friday 12 March, 4pm" in page.inner_text("#qr")
+    page.keyboard.press("ArrowDown")
+    page.keyboard.press("Enter")
+    assert page.is_visible("#week")
+    quick(page, "emergency")
+    page.click("#qr >> text=Emergency fund")
+    assert page.is_visible("#goals")
+    quick(page, "<img src=x>")
+    assert page.locator("#quick img").count() == 0
+    page.keyboard.press("Escape")
+    # typing / in a box is just a letter
+    page.click("nav >> text=Today")
+    page.click("#dump")
+    page.keyboard.press("/")
+    assert not page.is_visible("#quick")

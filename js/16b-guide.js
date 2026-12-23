@@ -202,6 +202,12 @@ const STOPS = [
   ],
   [
     'today',
+    '#qadd',
+    'Add from anywhere',
+    'Press this button, or / on a keyboard, on any screen. It adds things for you, and it finds them again.',
+  ],
+  [
+    'today',
     '#set',
     'Make it yours',
     'Colours, backups and this tour are in Settings. Save a backup now and then, because your data lives only in this browser.',
@@ -222,7 +228,7 @@ function stop(i) {
   if ($('#' + s[0]).hidden) go(s[0]);
   const t = $(s[1]),
     tall = t.getBoundingClientRect().height > innerHeight * 0.55;
-  if (s[1] != '#set') {
+  if (!/^#(set|qadd)$/.test(s[1])) {
     t.style.scrollMarginTop = '24px';
     t.scrollIntoView({ block: tall ? 'start' : 'center' });
   }

@@ -3164,3 +3164,92 @@ body[data-tone='dark']:not([data-theme='aurora']) {
 .pick button[aria-pressed='true'] {
   border-color: transparent;
 }
+
+/* ===== quick add ===== */
+#qadd {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: var(--gold);
+  color: var(--ongold);
+  display: grid;
+  place-items: center;
+  box-shadow: 0 10px 28px #0007;
+  transition: transform 0.2s;
+}
+#qadd:hover {
+  transform: scale(1.07) rotate(90deg);
+}
+#qadd svg {
+  width: 26px;
+}
+#quick {
+  width: min(600px, 94vw);
+  margin-top: 12vh;
+  padding: 20px;
+}
+#quick #qi {
+  margin: 0;
+  font-size: 20px;
+  padding: 14px 16px;
+  border-radius: 16px;
+}
+.qrow {
+  margin-top: 12px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+#qto {
+  display: flex;
+  gap: 6px;
+}
+#qto[hidden] {
+  display: none;
+}
+#qsay {
+  flex: 1 1 220px;
+}
+#qgo {
+  min-width: 110px;
+}
+#qgo:disabled {
+  opacity: 0.45;
+}
+#qr h3 {
+  margin: 18px 0 4px 12px;
+}
+#qr button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 14px;
+  align-items: center;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+}
+#qr button:hover,
+#qr [aria-selected='true'] {
+  background: var(--track);
+}
+#qr b {
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  #qadd {
+    right: 14px;
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    width: 52px;
+    height: 52px;
+  }
+  #quick {
+    margin-top: 4vh;
+  }
+  main {
+    padding-bottom: 150px !important;
+  }
+}

@@ -29,6 +29,7 @@ Some details I care about:
 * Google Calendar works both ways, straight from the browser: see your Google events, and choose which Aurora events to send.
 * Type `lecture every mon 9am to 11am` and it lands in the calendar for 12 weeks.
 * If a shift runs long, the app updates your pay and offers to move whatever it now overlaps.
+* Press `/` on any screen to add something or find it again.
 * Type `$12 lunch` and it becomes an expense in the right category.
 * A goal like *Gym 3 times a week* can fill by itself from your habits.
 * The picture on Today follows the clock, the four seasons and your weather. Press *Play the day* to watch a year go by.

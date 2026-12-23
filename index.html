@@ -606,6 +606,50 @@
       <p id="ps" style="font-size: 20px"></p>
       <button class="btn" id="pclose">Close</button>
     </div>
+    <button
+      id="qadd"
+      aria-label="Quick add and search"
+      title="Quick add and search. Press / on your keyboard."
+    >
+      <svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        aria-hidden="true"
+      >
+        <path d="M12 5v14M5 12h14" />
+      </svg>
+    </button>
+    <dialog id="quick" aria-label="Quick add and search">
+      <form id="qf">
+        <input
+          id="qi"
+          type="text"
+          maxlength="140"
+          autocomplete="off"
+          role="combobox"
+          aria-expanded="true"
+          aria-controls="qr"
+          aria-label="Add something, or search"
+          placeholder="Add something, or search"
+        />
+        <div class="row qrow">
+          <div class="chips" id="qto" hidden>
+            <button type="button" data-to="event">Calendar</button
+            ><button type="button" data-to="todo">To do</button
+            ><button type="button" data-to="money">Money</button>
+          </div>
+          <p id="qsay" class="soft" aria-live="polite"></p>
+        </div>
+        <div class="row qrow">
+          <button class="btn main" id="qgo">Add</button
+          ><button class="btn" type="button" data-qx>Close</button>
+        </div>
+        <div id="qr" role="listbox" aria-label="Found in Aurora"></div>
+      </form>
+    </dialog>
     <div class="tip" id="tip" hidden></div>
     <script src="js/01-helpers.js"></script>
     <script src="js/02-dates.js"></script>
@@ -631,6 +675,7 @@
     <script src="js/16-settings.js"></script>
     <script src="js/16b-guide.js"></script>
     <script src="js/18-google.js"></script>
+    <script src="js/19-quick.js"></script>
     <script src="js/17-start.js"></script>
   </body>
 </html>

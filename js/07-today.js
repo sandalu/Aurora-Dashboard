@@ -116,20 +116,11 @@ $('#sort').onclick = () => {
     .value.split('\n')
     .filter((l) => l.trim())
     .forEach((l) => {
-      const cost = parseSpend(l);
-      if (cost) {
-        S.spend.push({ id: nid(), ...cost });
-        m++;
-        return;
-      }
-      const p = parse(l);
-      if (p.day == null && p.time == null) {
-        S.todos.push({ id: nid(), t: p.t, done: false });
-        c++;
-      } else {
-        addEvent(p);
-        (p.day ?? TODAY) == TODAY ? a++ : b++;
-      }
+      const r = readLine(l);
+      place(r);
+      if (r.to == 'money') m++;
+      else if (r.to == 'todo') c++;
+      else (r.p.day ?? TODAY) == TODAY ? a++ : b++;
     });
   $('#sorted').textContent =
     a + b + c + m
