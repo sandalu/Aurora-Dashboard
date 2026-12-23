@@ -1,7 +1,7 @@
 /* ---------- Google Calendar ----------
    There is no server. The browser asks Google for a pass that lasts about an hour, and talks to Google directly.
    The client ID is public by design. It only works from the address of this site. */
-const GID = '811515355310-n27u3sma2r2sk2rd8iu3hr35klakiat9.apps.googleusercontent.com',
+const GID = '424636062221-n0j637q6p7t19ri4b7thgpomu2bv9asj.apps.googleusercontent.com',
   GSITE = 'https://sandalu.github.io',
   GSCOPE = [
     'https://www.googleapis.com/auth/calendar.events',
