@@ -25,6 +25,7 @@ The picture on Today follows the real time, season and weather:
 
 Some details I care about:
 
+* New here? A short setup helps you choose your own goals and habits, then a tour shows you around.
 * Google Calendar works both ways, straight from the browser: see your Google events, and choose which Aurora events to send.
 * Type `lecture every mon 9am to 11am` and it lands in the calendar for 12 weeks.
 * If a shift runs long, the app updates your pay and offers to move whatever it now overlaps.

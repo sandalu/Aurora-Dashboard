@@ -35,11 +35,7 @@ const fresh = () => ({
   events: [],
   todos: [],
   due: [],
-  goals: [
-    ['Finish my degree', ['First Year', 'Second Year', 'Graduate']],
-    ['Get fit', ['Join a gym', 'Train 3 days a week', 'Run 5 km']],
-    ['Save money', ['Set a budget', 'Emergency fund', 'Book a trip']],
-  ].map((g) => ({ t: g[0], s: g[1].map((t) => ({ t, d: false })) })),
+  goals: [],
   gym: {
     Upper: [
       ['Bench press', 4],

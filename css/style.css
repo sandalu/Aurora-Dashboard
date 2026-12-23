@@ -3079,3 +3079,88 @@ body[data-tone='dark']:not([data-theme='aurora']) {
     flex: 1 0 calc(100% - 40px);
   }
 }
+
+/* ===== setup and tour ===== */
+.steps {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+.steps i {
+  height: 5px;
+  flex: 1;
+  border-radius: 3px;
+  background: var(--track);
+}
+.steps .on {
+  background: var(--gold);
+}
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.pick button {
+  padding: 9px 14px;
+  font-size: 15px;
+}
+.own {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  margin: 14px 0 20px;
+}
+.own input {
+  margin: 0 !important;
+}
+#mapnone .chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: 18px 0;
+}
+#guide:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+#ghole {
+  position: absolute;
+  border-radius: 30px;
+  box-shadow:
+    0 0 0 3px var(--gold),
+    0 0 40px 4px color-mix(in srgb, var(--gold) 55%, transparent),
+    0 0 0 9999px #03060fb3;
+}
+#gtip {
+  position: absolute;
+  width: min(380px, calc(100vw - 24px));
+  background: var(--menu);
+  color: var(--ink);
+  border: 1px solid var(--edge);
+  border-radius: 24px;
+  padding: 20px;
+  box-shadow: 0 18px 50px #000a;
+}
+#gtip h2 {
+  margin: 0 30px 6px 0;
+  font-size: 20px;
+}
+#gtip p {
+  margin-bottom: 16px;
+}
+#gtip .grow {
+  flex: 1;
+}
+#gtip .x {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+}
+
+.pick button {
+  border: 1.5px solid color-mix(in srgb, var(--ink) 26%, transparent);
+}
+.pick button[aria-pressed='true'] {
+  border-color: transparent;
+}

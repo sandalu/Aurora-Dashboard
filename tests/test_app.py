@@ -23,6 +23,19 @@ def browser():
         b.close()
 
 
+def set_up(page):
+    """The first visit: a name, three example goals, all eight usual habits, and no tour."""
+    page.fill("[name=name]", "Alex")
+    page.click("#da .main")
+    for goal in ["Finish my degree", "Get fit", "Save money"]:
+        page.click(f"#sg >> text={goal}")
+    page.click("#da .main")
+    for habit in ["Gym", "Study", "Plan tomorrow", "Protein goal", "Phone away"]:
+        page.click(f"#sh >> text={habit}")
+    page.click("#da .main")
+    page.click("#gtip >> text=Skip")
+
+
 @pytest.fixture
 def page(browser):
     ctx = browser.new_context(viewport={"width": 1500, "height": 950}, timezone_id="Australia/Sydney")
@@ -32,8 +45,7 @@ def page(browser):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.clock.install(time=NOW)
     page.goto(URL)
-    page.fill("[name=name]", "Alex")
-    page.click("#da .main")
+    set_up(page)
     yield page
     assert errors == []
     ctx.close()
@@ -555,8 +567,7 @@ def google(browser):
     page.on("pageerror", lambda e: errors.append(str(e)))
     page.clock.install(time=NOW)
     page.goto(SITE)
-    page.fill("[name=name]", "Alex")
-    page.click("#da .main")
+    set_up(page)
     page.click("nav >> text=Week")
     page.click("#gbar >> text=Connect")
     page.wait_for_selector("text=Google Calendar is connected")
@@ -648,3 +659,51 @@ def test_google_needs_the_website(page):
     page.click("nav >> text=Week")
     page.click("#gbar >> text=Connect")
     assert "works on the website" in page.inner_text("#dt")
+
+
+def test_new_people_choose_their_own_goals_and_habits(page):
+    page.evaluate("S = fresh(); all(); welcome()")
+    page.fill("#db [name=name]", "Sam")
+    page.click("#da .main")
+    page.fill("#sgown", "Open a bakery")
+    page.press("#sgown", "Enter")
+    page.click("#sg >> text=Travel somewhere new")
+    page.click("#da .main")
+    page.fill("#shown", "Bake something")
+    page.click("#da >> text=Back")
+    # going back keeps what was chosen
+    page.wait_for_selector("#sg")
+    assert page.locator("#sg [aria-pressed=true]").count() == 2
+    page.click("#da .main")
+    page.fill("#shown", "Bake something")
+    page.click("#da .main")
+    assert page.evaluate("S.goals.map(g => [g.t, g.s.length])") == [["Travel somewhere new", 3], ["Open a bakery", 0]]
+    assert page.evaluate("S.habits.map(h => h.n)") == ["Drink water", "Sleep well", "Read", "Bake something"]
+    assert "Open a bakery" in page.text_content("#maph")
+    page.click("#gtip >> text=Skip")
+
+
+def test_goal_screen_helps_when_it_is_empty(page):
+    page.evaluate("S.goals = []; all()")
+    page.click("nav >> text=Goals")
+    assert not page.is_visible("#map") and not page.is_visible("#medit")
+    page.click("#mapnone >> text=Get a new job")
+    assert page.is_visible("#map") and page.is_visible("#medit")
+    assert page.evaluate("S.goals[0].s.length") == 3
+
+
+@pytest.mark.parametrize("size", [(1500, 950), (390, 780)])
+def test_tour_visits_every_screen(page, size):
+    page.set_viewport_size({"width": size[0], "height": size[1]})
+    page.click("#set")
+    page.click("#da >> text=Show me around")
+    seen = []
+    for _ in range(9):
+        page.wait_for_timeout(80)
+        seen.append(page.evaluate("$('main > .screen:not([hidden])').id"))
+        tip = page.locator("#gtip").bounding_box()
+        assert tip["y"] >= 0 and tip["y"] + tip["height"] <= size[1]
+        assert tip["x"] >= 0 and tip["x"] + tip["width"] <= size[0]
+        page.click("#gtip .main")
+    assert seen == ["today"] * 4 + ["week", "goals", "money", "overview", "today"]
+    assert not page.is_visible("#guide")

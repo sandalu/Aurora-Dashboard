@@ -85,6 +85,7 @@ function settings() {
     },
     [
       ['Cards on Today', () => setTimeout(chooseCards)],
+      ['Show me around', () => setTimeout(guide)],
       [
         'Save a backup',
         () => {
@@ -120,30 +121,13 @@ function settings() {
           wear(S.theme);
           all();
           $('#dlg').close();
+          setTimeout(welcome);
         },
         1,
       ],
     ],
   );
 }
-const welcome = () =>
-  ask(
-    'Welcome',
-    [
-      {
-        html: '<p class="soft" style="margin-bottom:14px">This is your own planner. Everything you type stays in this browser. There is no account.</p>',
-      },
-      { k: 'name', l: 'What should it call you?', v: '', a: 'maxlength="24"' },
-      { k: 'city', l: 'Your city, for the weather', v: '', a: 'maxlength="40"' },
-    ],
-    (v) => {
-      S.name = v.name;
-      all();
-      if (v.city) setCity(v.city);
-    },
-    [],
-    'Start',
-  );
 $('#imp').onchange = async (e) => {
   const f = e.target.files[0];
   e.target.value = '';

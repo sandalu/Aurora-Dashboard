@@ -50,6 +50,7 @@ function wrap(t, max) {
   return o.slice(0, 3).map((x) => cut(x, max + 3));
 }
 /* first goal sits on top, the rest fill the right and left sides, and every branch gets the room it needs */
+const mapName = () => S.mapn || 'My goals ' + date(TODAY + 31).getFullYear();
 function layout() {
   const tall = phone();
   const G = S.goals.map((g, i) => ({
@@ -137,6 +138,7 @@ function layout() {
 let pop = null;
 let inn = null;
 function drawMap() {
+  drawNoGoals();
   $('#mlink').hidden = !(em && inn && !has(inn));
   if (inn) {
     const g = S.goals.find((g) => g.s.includes(inn));
@@ -144,11 +146,14 @@ function drawMap() {
     inn = null;
   }
   $('#mapback').hidden = true;
+  const bare = S.goals.find((g) => !g.s.length && !g.d);
   $('#maph').textContent = em
     ? 'Tap + to add. Tap a goal to change it. Tap a sub goal to put steps inside it.'
     : S.goals.length
-      ? 'Tap a sub goal to complete it. If it has steps inside, it opens.'
-      : 'Your map is empty. Press Edit to add your first goal.';
+      ? bare
+        ? `Give “${bare.t}” its first steps. Press Edit, then Add.`
+        : 'Tap a sub goal to complete it. If it has steps inside, it opens.'
+      : '';
   const { G, add } = layout();
   let l = '',
     n = '',
@@ -184,7 +189,7 @@ function drawMap() {
     n += `<g class="n" data-k="o${o.i}" tabindex="0" role="button" aria-label="${esc(g.t)}, ${p} percent. ${em ? 'Change it' : g.s.length ? 'Open or close' : 'Tap to complete'}"><circle class="hit ${full ? 'lit2' : ''}" cx="${x}" cy="${y}" r="60" fill="${full ? col : 'var(--node2)'}" style="--g:${col}"/><circle cx="${x}" cy="${y}" r="52" fill="none" stroke="${full ? '#0a102433' : 'var(--track)'}" stroke-width="6"/>${p && !full ? `<circle cx="${x}" cy="${y}" r="52" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(C * p) / 100} ${C}" transform="rotate(-90 ${x} ${y})"/>` : ''}${t.map((w, j) => `<text x="${x}" y="${y + (j - (t.length - 1) / 2) * 18 - (g.s.length || full ? 6 : 0)}" font-size="14.5" style="font-weight:600${full ? ';fill:#0a1024' : ''}">${esc(w)}</text>`).join('')}${g.s.length || full ? `<text x="${x}" y="${y + t.length * 9 + 9}" font-size="12" style="fill:${full ? '#0a1024' : `var(--mapt, ${col})`}">${full ? 'Complete' : nfin(g.s) + ' of ' + g.s.length}</text>` : ''}</g>
   ${em ? `<g class="n" data-k="e${o.i}" tabindex="0" role="button" aria-label="Edit ${esc(g.t)}"><circle class="hit" cx="${x + 43}" cy="${y + 43}" r="15" fill="var(--node2)" stroke="${col}" stroke-opacity=".6"/><path d="M${x + 37} ${y + 49}l1.500 -5 8 -8 3.500 3.500 -8 8z" fill="none" stroke="${col}" stroke-width="1.700" stroke-linejoin="round"/></g>` : ''}`;
   }
-  const nm = wrap(S.mapn || 'My goals 2027', 10);
+  const nm = wrap(mapName(), 10);
   if (em)
     l += `<path d="M0 ${tall && G.length ? G.at(-1).y : 0}V${add}" stroke="var(--soft)" stroke-width="2" stroke-dasharray="4 7"/>`;
   if (em)
@@ -202,9 +207,7 @@ function drawMap() {
   );
   const all = S.goals.flatMap((g) => g.s),
     dn = nfin(all);
-  $('#mapn').textContent = all.length
-    ? `${dn} of ${all.length} sub goals complete`
-    : 'Add your first sub goal';
+  $('#mapn').textContent = all.length ? `${dn} of ${all.length} sub goals complete` : '';
 }
 /* inside a sub goal: it sits in the middle and its steps go around it */
 function ring(n) {
@@ -680,7 +683,7 @@ function mode(v, keep = true) {
   }
   $('#toast').hidden = true;
   $('#mapcard').classList.toggle('editing', em);
-  $('#medit').hidden = em;
+  $('#medit').hidden = em || !S.goals.length;
   $('#msave').hidden = $('#mcancel').hidden = !em;
   $('#mcancel').textContent = 'Cancel';
   drawGoals();
@@ -709,7 +712,7 @@ const mapAct = (k) => {
   if (k == 't')
     return ask(
       'Name of your map',
-      [{ k: 't', l: 'Name', v: S.mapn || 'My goals 2027', a: 'maxlength="30"' }],
+      [{ k: 't', l: 'Name', v: mapName(), a: 'maxlength="30"' }],
       (v) => {
         if (!v.t) return 'Give it a name.';
         S.mapn = v.t;
@@ -761,7 +764,8 @@ function drawGoals() {
       .join('') || '<p class="empty">Open the goal map to add your first goal.</p>';
   drawMap();
 }
-if (document.fonts) document.fonts.ready.then(() => drawMap());
+/* draw again when the font is here, because the words decide the size of each branch */
+addEventListener('load', () => document.fonts?.ready.then(() => drawMap()));
 const spot = (u) => {
   for (const g of S.goals) for (const q of g.s) for (const x of q.s || []) if (x.u == u) return { g, q, x };
 };
