@@ -135,6 +135,8 @@ function findAll(q) {
           ),
         5,
       );
+  for (const x of S.since)
+    add(x.t, `Days since, ${sinceDays(x)}`, () => (go('today'), flash('[data-card=since]')), 1);
   for (const p of V) if (p.t) add(p.t, 'Vision board', () => (go('overview'), flash('#vcard')), 3);
   return out.sort((a, b) => a.r - b.r).slice(0, 7);
 }
@@ -228,7 +230,9 @@ $('#quick').onclick = (e) => {
   if (e.target.id == 'quick' || e.target.closest('[data-qx]')) $('#quick').close();
 };
 addEventListener('keydown', (e) => {
-  const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+  /* after closing, the browser can leave the focus on the hidden box for a moment: that is not typing */
+  const el = document.activeElement,
+    typing = /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName) && (el.id != 'qi' || $('#quick').open);
   if ((e.key == '/' && !typing) || (e.key.toLowerCase() == 'k' && (e.ctrlKey || e.metaKey))) {
     e.preventDefault();
     openQuick();
