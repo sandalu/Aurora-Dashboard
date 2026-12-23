@@ -56,6 +56,10 @@ Some details I care about:
 | --- | --- |
 | ![Roads](docs/roads.png) | ![Mint](docs/mint.png) |
 
+| Medals | Your month as a story |
+| --- | --- |
+| ![Medals](docs/medals.png) | ![Month story](docs/story.png) |
+
 ## Run it
 
 Download the project and open `index.html` in Chrome or Edge. There is nothing to install.
