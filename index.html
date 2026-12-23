@@ -621,6 +621,28 @@
           ><button class="btn" id="ynext" aria-label="Next year">Next</button>
         </div>
         <div class="grid">
+          <section class="c big" id="tcard">
+            <header>
+              <h2 id="tname"></h2>
+              <span class="row"
+                ><button class="btn" id="ttoday">Back to today</button
+                ><button class="btn main" id="tplay">Watch it grow</button></span
+              >
+            </header>
+            <div class="treebox">
+              <div>
+                <b id="tday"></b>
+                <p id="tsay"></p>
+              </div>
+              <canvas id="tree" aria-hidden="true"></canvas>
+              <div id="tnums"></div>
+            </div>
+            <input type="range" id="tslide" min="1" max="365" aria-label="Day of your tree" />
+            <div class="row" id="tfoot">
+              <p class="soft sm grow" id="twhen"></p>
+              <div id="tmarks"></div>
+            </div>
+          </section>
           <section class="c big">
             <header>
               <h2 id="yname"></h2>
@@ -744,6 +766,7 @@
     <script src="js/16b-guide.js"></script>
     <script src="js/18-google.js"></script>
     <script src="js/14d-story.js"></script>
+    <script src="js/14e-tree.js"></script>
     <script src="js/19-quick.js"></script>
     <script src="js/17-start.js"></script>
   </body>

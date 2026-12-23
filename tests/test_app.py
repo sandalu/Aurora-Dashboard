@@ -897,3 +897,22 @@ def test_money_left_counts_bills_and_adds_usuals_with_one_tap(page):
     # money in is used in place of the budget as soon as there is some
     page.evaluate("S.income.push({id: nid(), t: 'Gift', a: 1000, day: TODAY}); all()")
     assert page.evaluate("leftIn(my, mm).left") == 985
+
+
+def test_the_tree_has_one_leaf_for_each_day_and_looks_ahead(page):
+    page.click("nav >> text=Year")
+    assert page.inner_text("#tday") == "Day 1"
+    assert "first leaf" in page.inner_text("#tsay")
+    page.evaluate("for (let d = TODAY - 19; d <= TODAY; d++) if (d % 2 == TODAY % 2) W(d).h = { 5: true }; all()")
+    # the first of the 20 days had nothing, so the tree starts one day later
+    assert page.inner_text("#tday") == "Day 19"
+    assert page.evaluate("[tdata.q.real, tdata.q.leaves.length]") == [10, 10]
+    page.evaluate("$('#tslide').value = 365; $('#tslide').oninput({ target: $('#tslide') })")
+    assert page.inner_text("#tday") == "Day 365"
+    assert "if you keep going like now" in page.inner_text("#twhen")
+    real, every = page.evaluate("[tdata.q.real, tdata.q.leaves.length]")
+    assert real == 10 and 180 <= every <= 195
+    page.click("#ttoday")
+    assert page.inner_text("#tday") == "Day 19"
+    # after 365 days a new tree starts
+    assert page.evaluate("(() => { W(TODAY - 400).h = { 5: true }; const T = treeYear(); return [T.k, T.now] })()") == [1, 36]

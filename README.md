@@ -32,6 +32,7 @@ Some details I care about:
 * Press `/` on any screen to add something or find it again.
 * Pour your water, breathe for a minute with the flower, and drag the moon to log your sleep.
 * See what is left this month after your bills, and add the things you buy often with one tap. They print on a receipt.
+* Grow a tree. Each day with a finished habit is a leaf, each full sky is a blossom. Drag forward to see where you are going.
 * Count the days since something you want to stop. A slip keeps your best count.
 * Earn 16 medals. Each one is a star, on Overview and in the night sky on Today.
 * Play your month as a short story, and save it as a picture. Money is never on the picture.
@@ -57,6 +58,10 @@ Some details I care about:
 | Roads | The same app in the Mint theme |
 | --- | --- |
 | ![Roads](docs/roads.png) | ![Mint](docs/mint.png) |
+
+| Look after yourself | Your tree |
+| --- | --- |
+| ![Water, breathing and sleep](docs/care.png) | ![Your tree](docs/year.png) |
 
 | Medals | Your month as a story |
 | --- | --- |

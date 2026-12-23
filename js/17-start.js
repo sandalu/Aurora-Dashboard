@@ -39,6 +39,7 @@ function go(s) {
   $$('.nav [data-go]').forEach((b) =>
     b.dataset.go == s ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'),
   );
+  if (s == 'year') runTree();
   scrollTo(0, 0);
   slideNav();
   if (!$('#open')) arrive();
@@ -81,6 +82,7 @@ function all() {
   drawGoals();
   drawMoney();
   drawYear();
+  drawTree();
   drawRoads();
   drawOverview();
   drawVision();
