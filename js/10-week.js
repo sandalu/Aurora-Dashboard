@@ -32,6 +32,7 @@ function drawMonth() {
         .filter((e) => e.day == d && live(e))
         .sort((p, q) => p.start - q.start)
         .map((e) => [e.title, `var(--${e.kind})`]),
+      ...gShow(d).map((p) => [p.title, gCol(p)]),
     ];
     o += `<button class="${d == TODAY ? 'now' : ''} ${d < a || d > b ? 'out' : ''}" data-d="${d}" aria-label="${long(d)}, ${many(l.length, 'thing')}"><b>${date(d).getDate()}</b>${l
       .slice(0, 3)
@@ -67,6 +68,12 @@ function drawWeek() {
         `<span class="sm ${d == TODAY ? 'now' : ''}" ${phone() ? `role="button" tabindex="0" data-d="${i}" aria-pressed="${i == vd}"` : ''}>${DN[i]}<b>${date(d).getDate()}</b>${sick(d) ? '<em>Sick day</em>' : ''}${S.due
           .filter((u) => u.day == d)
           .map((u) => `<em class="dd" title="${esc(u.t)}">Due: ${esc(u.t)}</em>`)
+          .join('')}${gShow(d)
+          .filter((p) => p.all || endOf(p) <= H0)
+          .map(
+            (p) =>
+              `<button class="gall" data-ge="${esc(p.id)}" data-gd="${d}" style="--k:${gCol(p)}" title="${esc(p.title)}">${esc(p.title)}</button>`,
+          )
           .join('')}</span>`,
     )
     .join('');
@@ -74,7 +81,12 @@ function drawWeek() {
     .map((_, i) => (i ? `<span style="top:${i * PX}px">${clock(H0 + i)}</span>` : ''))
     .join('');
   $('#cal').style.height = HH * PX + 'px';
-  const vis = S.events.filter((e) => e.day >= cs[0] && e.day <= cs.at(-1)).sort((x, y) => x.start - y.start),
+  const gv = gTimed(cs[0], cs.at(-1))
+      .filter((p) => endOf(p) > H0)
+      .map((p) => ({ ...p, gp: p, start: Math.max(H0, p.start), dur: endOf(p) - Math.max(H0, p.start) })),
+    vis = [...S.events.filter((e) => e.day >= cs[0] && e.day <= cs.at(-1)), ...gv].sort(
+      (x, y) => x.start - y.start,
+    ),
     pos = new Map(
       vis.map((e) => {
         const o = vis.filter((x) => x.day == e.day && x.start < e.start + e.dur && e.start < x.start + x.dur);
@@ -89,6 +101,8 @@ function drawWeek() {
       vis
         .map((e) => {
           const [i, n] = pos.get(e);
+          if (e.gp)
+            return `<button class="gev" data-ge="${esc(e.id)}" data-gd="${e.day}" data-k="g${esc(e.id)}_${e.day}" title="${esc(e.title)}, from Google Calendar" style="--k:${gCol(e)};left:calc(${(e.day - cs[0] + i / n) * w}% + 3px);width:calc(${w / n}% - 6px);top:${(e.start - H0) * PX + 1}px;height:${Math.max(e.dur * PX - 2, 20)}px;${e.dur < 1.25 ? 'padding-block:1px' : ''}"><b>${esc(e.title)}</b>${e.dur >= 1 ? clock(e.gp.start) + ' to ' + clock(endOf(e.gp)) : ''}</button>`;
           return `<div class="ev ${e.x ? 'offe' : e.done ? 'done' : ''}" tabindex="0" role="button" data-k="v${e.id}" aria-label="${esc(e.title)}, ${DN[wd(e.day)]} ${clock(e.start)}. Press Enter to edit, arrow keys to move." title="${esc(e.title)}, ${clock(e.start)} to ${clock(e.start + e.dur)}" style="--k:var(--${e.kind});left:calc(${(e.day - cs[0] + i / n) * w}% + 3px);width:calc(${w / n}% - 6px);top:${(e.start - H0) * PX + 1}px;height:${Math.max(e.dur * PX - 2, 20)}px;${e.dur < 1.25 ? 'padding-block:1px' : ''}"><b>${esc(e.title)}</b>${e.x ? WHY[e.x] || 'Cancelled' : e.dur >= 1 ? clock(e.start) + ' to ' + clock(endOf(e)) : ''}<span class="rz"></span></div>`;
         })
         .join('') +
@@ -113,7 +127,9 @@ function drawWeek() {
   $('#wpay').textContent = `${money(sum)} pay this week`;
   drawReview();
   const work = hrs(ds[0], ds[6], 'shift'),
-    plans = S.events.filter((e) => live(e) && e.day >= ds[0] && e.day <= ds[6]).length,
+    plans =
+      S.events.filter((e) => live(e) && e.day >= ds[0] && e.day <= ds[6]).length +
+      gTimed(ds[0], ds[6]).length,
     dues = S.due.filter((u) => u.day >= ds[0] && u.day <= ds[6]).length;
   title(
     '#wtitle',
@@ -125,6 +141,7 @@ function drawWeek() {
     dues ? `${many(dues, 'deadline')}.` : work && plans ? `${many(plans, 'plan')} in all.` : '',
   );
   if (mon) drawMonth();
+  drawG();
 }
 const shift = (n) => {
   if (vm == 'month') {
@@ -150,7 +167,7 @@ $('#month').onclick = (e) => {
   drawWeek();
 };
 $('#days').onclick = (e) => {
-  const b = e.target.closest('[data-d]');
+  const b = !e.target.closest('[data-ge]') && e.target.closest('[data-d]');
   if (b) {
     vd = +b.dataset.d;
     drawWeek();
@@ -338,7 +355,7 @@ cal.addEventListener('pointercancel', () => {
   }
 });
 cal.addEventListener('click', (e) => {
-  if (e.target.closest('.ev')) return;
+  if (e.target.closest('.ev, .gev')) return;
   const b = cal.getBoundingClientRect();
   editEvent(
     null,

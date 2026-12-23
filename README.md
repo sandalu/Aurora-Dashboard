@@ -25,6 +25,7 @@ The picture on Today follows the real time, season and weather:
 
 Some details I care about:
 
+* Google Calendar works both ways, straight from the browser: see your Google events, and choose which Aurora events to send.
 * Type `lecture every mon 9am to 11am` and it lands in the calendar for 12 weeks.
 * If a shift runs long, the app updates your pay and offers to move whatever it now overlaps.
 * Type `$12 lunch` and it becomes an expense in the right category.
@@ -92,7 +93,7 @@ Everything you type is saved only in your own browser. The app contacts Open-Met
 
 ## Next steps
 
-* Sign in and sync between devices, with a FastAPI and PostgreSQL backend
+* Accounts and sync between devices, with a FastAPI and PostgreSQL backend
 * Docker and cloud deployment
 * Insights, such as how sleep relates to finished habits
 

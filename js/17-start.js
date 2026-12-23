@@ -97,6 +97,7 @@ getWx();
 go('today');
 setInterval(getWx, 1800000);
 startVision();
+if (gLive()) gSync(true);
 opening(() => {
   slideNav();
   if (!raw) welcome();

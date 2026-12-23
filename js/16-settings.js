@@ -111,6 +111,12 @@ function settings() {
           S = fresh();
           if (vdb) pics('readwrite', (s) => s.clear());
           V = [];
+          G = [];
+          gtok = null;
+          try {
+            sessionStorage.removeItem(KEY + '-gt');
+            localStorage.removeItem(KEY + '-g');
+          } catch {}
           wear(S.theme);
           all();
           $('#dlg').close();

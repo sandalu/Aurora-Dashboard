@@ -446,6 +446,7 @@ function editEvent(e, day, start) {
             { k: 'done', l: 'Done', type: 'checkbox', v: e.done },
             ...(e.sid ? [{ k: 'later', l: 'Also change all later ones', type: 'checkbox', v: false }] : []),
           ]),
+      ...(gOn() ? [{ k: 'gg', l: 'Also show it in my Google Calendar', type: 'checkbox', v: gWant(e) }] : []),
     ],
     (v) => {
       const a = unhm(v.a);
@@ -479,19 +480,25 @@ function editEvent(e, day, start) {
         if (last < o.day) return 'The repeat has to end after the first date.';
         if (last - o.day > 400) return 'Keep the repeat to about one year.';
         const sid = g ? nid() : 0;
-        for (let d = o.day; d <= last; d += g || 999)
-          S.events.push({ id: nid(), ...o, day: d, done: false, sid });
+        for (let d = o.day; d <= last; d += g || 999) {
+          const x = { id: nid(), ...o, day: d, done: false, sid };
+          gPick(x, v.gg);
+          S.events.push(x);
+        }
       } else if (v.later) {
         const mv = o.day - e.day;
         for (const x of S.events.filter((x) => x !== e && x.sid == e.sid && x.day > e.day)) {
           delete x.pd;
           Object.assign(x, o, { day: x.day + mv });
+          gPick(x, v.gg);
         }
         if (e.start != o.start || Math.abs(e.dur - o.dur) > 0.001) delete e.pd;
         Object.assign(e, o, { done: v.done });
+        if (!e.x) gPick(e, v.gg);
       } else {
         if (e.start != o.start || Math.abs(e.dur - o.dur) > 0.001) delete e.pd;
         Object.assign(e, o, { done: v.done });
+        if (!e.x) gPick(e, v.gg);
       }
       all();
     },
@@ -539,7 +546,13 @@ function editEvent(e, day, start) {
       jn.parentNode.hidden = !w || jb.value != 'new';
       $('#db [name=title]').placeholder = w ? 'You can leave this empty for a shift' : '';
     };
-  k.onchange = sh;
+  const gg = $('#db [name=gg]');
+  let mine = false;
+  if (gg) gg.onchange = () => (mine = true);
+  k.onchange = () => {
+    sh();
+    if (gg && n && !mine) gg.checked = gAuto({ kind: k.value, day: e.day });
+  };
   jb.onchange = () => {
     sh();
     if (jb.value == 'new') jn.focus();

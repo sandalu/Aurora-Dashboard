@@ -28,6 +28,8 @@ const fresh = () => ({
   back: 'land', // what shows behind the cards: land, sky or board
   theme: 'auto',
   novid: 1,
+  g: null, // Google Calendar: which calendars to show and what to send
+  gmap: {}, // Aurora events that are in Google, and how they looked when sent
   hide: [], // cards the person does not want on Today
   log: {},
   events: [],
@@ -249,6 +251,7 @@ function save() {
       canSave = true;
       warn('');
     }
+    gLater();
   } catch {
     canSave = false;
     warn('Your last change could not be saved. Save a backup from Settings now.');

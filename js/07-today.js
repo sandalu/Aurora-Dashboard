@@ -12,12 +12,13 @@ function drawToday() {
   drawSceneText();
   const h = new Date().getHours(),
     t = S.events.filter((e) => e.day == TODAY && live(e)).sort((a, b) => a.start - b.start),
+    rows = [...t, ...gTimed(TODAY)].sort((a, b) => a.start - b.start),
     off = S.events.filter((e) => e.day == TODAY && e.x),
     dues = S.due.filter((u) => u.day == TODAY || u.day == TODAY + 1).sort((a, b) => a.day - b.day),
     pd = t.filter((e) => e.done).length,
     hc = count(TODAY),
     ht = total(TODAY),
-    nx = t.find((e) => !e.done && e.start + e.dur > nowH()) || t.find((e) => !e.done);
+    nx = rows.find((e) => !e.done && e.start + e.dur > nowH()) || t.find((e) => !e.done);
   $('#hello').textContent =
     `Good ${h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}${S.name ? ', ' + S.name : ''}`;
   $('#sickb').textContent = sick(TODAY) ? 'I feel better' : 'Sick day';
@@ -40,11 +41,18 @@ function drawToday() {
         (u) => `<div class="duel"><b>${u.day == TODAY ? 'Due today' : 'Due tomorrow'}</b> ${esc(u.t)}</div>`,
       )
       .join('') +
-      (t.length
-        ? t
+      gShow(TODAY)
+        .filter((p) => p.all)
+        .map(
+          (p) =>
+            `<button class="gday" data-ge="${esc(p.id)}" data-gd="${TODAY}" style="--k:${gCol(p)}"><b>All day</b> ${esc(p.title)}</button>`,
+        )
+        .join('') +
+      (rows.length
+        ? rows
             .map(
               (e, i) =>
-                `${partOf(e) != (i ? partOf(t[i - 1]) : null) ? `<h3 class="ppart">${PARTS[partOf(e)]}${partOf(e) == dayPart(h) ? '<em>Now</em>' : ''}</h3>` : ''}<div class="planrow ${e == nx ? 'next' : ''}"><span class="when sm num">${clock(e.start)}</span>${tick('e' + e.id, e.done, e.title, `to ${clock(endOf(e))}, ${len(e.dur)}${hasPlan(e) ? '<br>' + extra(e) : ''}`)}<span class="pa"><i class="dot" style="background:var(--${e.kind})"></i><button class="lnk" data-fi="${e.id}" aria-label="Change finish time of ${esc(e.title)}">Finish time</button><button class="lnk" data-ed="${e.id}" aria-label="Edit ${esc(e.title)}">Edit</button></span></div>`,
+                `${partOf(e) != (i ? partOf(rows[i - 1]) : null) ? `<h3 class="ppart">${PARTS[partOf(e)]}${partOf(e) == dayPart(h) ? '<em>Now</em>' : ''}</h3>` : ''}<div class="planrow ${e == nx ? 'next' : ''}"><span class="when sm num">${clock(e.start)}</span>${e.cal ? `<button class="gtxt" data-ge="${esc(e.id)}" data-gd="${TODAY}" style="--k:${gCol(e)}">${esc(e.title)}<br><span class="soft sm">to ${clock(endOf(e))}, Google Calendar</span></button></div>` : `${tick('e' + e.id, e.done, e.title, `to ${clock(endOf(e))}, ${len(e.dur)}${hasPlan(e) ? '<br>' + extra(e) : ''}`)}<span class="pa"><i class="dot" style="background:var(--${e.kind})"></i><button class="lnk" data-fi="${e.id}" aria-label="Change finish time of ${esc(e.title)}">Finish time</button><button class="lnk" data-ed="${e.id}" aria-label="Edit ${esc(e.title)}">Edit</button></span></div>`}`,
             )
             .join('')
         : `<p class="empty">${sick(TODAY) ? 'Nothing you have to do. Rest up.' : 'Your day is open. Add your first thing below.'}</p>`) +

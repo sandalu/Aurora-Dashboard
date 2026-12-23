@@ -491,3 +491,160 @@ def test_new_people_get_colours_that_follow_the_clock(page):
     assert page.evaluate("[S.theme, document.body.dataset.theme]") == ["auto", "mint"]
     page.evaluate("S.sky = { t: 'night' }; wear('auto')")
     assert page.evaluate("document.body.dataset.theme") == "aurora"
+
+
+# ---------- Google Calendar, with a pretend Google ----------
+SITE = "https://sandalu.github.io/Aurora-Dashboard/"
+FAKE_SIGN_IN = """
+window.google = { accounts: { oauth2: {
+  initTokenClient: (c) => ({ requestAccessToken: () => setTimeout(() =>
+    c.callback({ access_token: 'pass', expires_in: 3600, scope: c.scope }), 0) }),
+  hasGrantedAllScopes: () => true,
+  revoke: (t, f) => f(),
+} } };
+"""
+
+
+def timed(id, title, start, end):
+    return {
+        "id": id,
+        "status": "confirmed",
+        "summary": title,
+        "htmlLink": "https://www.google.com/calendar/event?eid=1",
+        "start": {"dateTime": start},
+        "end": {"dateTime": end},
+    }
+
+
+@pytest.fixture
+def google(browser):
+    """The app on its real address, talking to a small pretend Google that keeps its events in a dictionary."""
+    root = Path(__file__).parent.parent
+    store = {
+        "g1": timed("g1", "Dentist <b>", "2027-03-10T14:00:00+11:00", "2027-03-10T15:00:00+11:00"),
+        "g2": {**timed("g2", "Family visit", "", ""), "start": {"date": "2027-03-10"}, "end": {"date": "2027-03-12"}},
+    }
+    calls = []
+
+    def api(route):
+        req = route.request
+        path = req.url.split("/calendar/v3/")[1].split("?")[0]
+        assert req.headers["authorization"] == "Bearer pass"
+        if path.startswith("users/me"):
+            items = [{"id": "me@example.com", "summary": "Me", "primary": True, "backgroundColor": "#7986cb"}]
+            return route.fulfill(json={"items": items})
+        key = path.split("/events")[1].strip("/")
+        if req.method != "GET":
+            calls.append(req.method)
+        if req.method == "GET":
+            return route.fulfill(json={"items": list(store.values())})
+        if req.method == "DELETE":
+            store.pop(key, None)
+            return route.fulfill(status=204)
+        key = key or f"new{len(calls)}"
+        store[key] = {"id": key, "status": "confirmed", **store.get(key, {}), **req.post_data_json}
+        return route.fulfill(json=store[key])
+
+    ctx = browser.new_context(viewport={"width": 1500, "height": 950}, timezone_id="Australia/Sydney")
+    ctx.route("**/*open-meteo.com/**", lambda r: r.abort())
+    ctx.route(SITE + "**", lambda r: r.fulfill(path=root / (r.request.url[len(SITE) :].split("?")[0] or "index.html")))
+    ctx.route("https://accounts.google.com/gsi/client", lambda r: r.fulfill(body=FAKE_SIGN_IN, content_type="text/javascript"))
+    ctx.route("https://www.googleapis.com/**", api)
+    page = ctx.new_page()
+    errors = []
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    page.clock.install(time=NOW)
+    page.goto(SITE)
+    page.fill("[name=name]", "Alex")
+    page.click("#da .main")
+    page.click("nav >> text=Week")
+    page.click("#gbar >> text=Connect")
+    page.wait_for_selector("text=Google Calendar is connected")
+    page.click("#da .main")
+    page.store, page.calls = store, calls
+    yield page
+    assert errors == []
+    ctx.close()
+
+
+def synced(page):
+    page.clock.run_for(2000)
+    page.wait_for_function("!gbusy && !gWaiting().n")
+
+
+def test_google_events_show_and_nothing_is_sent_unasked(google):
+    synced(google)
+    assert "Dentist <b>" in google.inner_text("#cal .gev")
+    assert google.locator("#days .gall").count() == 2
+    google.click("#cal .gev")
+    assert "2pm to 3pm" in google.inner_text("#db")
+    google.click("#da .main")
+    google.click("nav >> text=Today")
+    assert "Dentist <b>" in google.inner_text("#plan")
+    google.fill("#planadd input", "Call home 8pm")
+    google.press("#planadd input", "Enter")
+    synced(google)
+    assert google.calls == []
+
+
+def test_a_ticked_event_is_sent_changed_and_removed(google):
+    google.click("#evadd")
+    google.fill("#db [name=title]", "Study group")
+    google.fill("#db [name=a]", "10:00")
+    google.fill("#db [name=b]", "11:30")
+    google.check("#db [name=gg]")
+    google.click("#da .main")
+    synced(google)
+    sent = next(e for e in google.store.values() if e["summary"] == "Study group")
+    assert sent["start"]["dateTime"] == "2027-03-09T23:00:00.000Z"
+    google.evaluate("S.events[0].start = 12; all()")
+    synced(google)
+    assert google.calls == ["POST", "PATCH"]
+    google.click("#gbar >> text=Sync")
+    synced(google)
+    # it is not shown twice
+    assert google.locator("#cal >> text=Study group").count() == 1
+    google.evaluate("drop('events', () => true)")
+    synced(google)
+    assert sorted(google.store) == ["g1", "g2"]
+    google.click("#toast button")
+    synced(google)
+    assert any(e["summary"] == "Study group" for e in google.store.values())
+
+
+def test_changes_made_in_google_come_back(google):
+    google.click("#gbar >> text=Options")
+    google.check("#db [name=tshift]")
+    google.click("#da .main")
+    synced(google)
+    google.evaluate(
+        "S.events.push({ id: nid(), day: TODAY + 1, start: 9, dur: 4, title: 'Cafe shift', kind: 'shift', job: 1, done: false }); all()"
+    )
+    synced(google)
+    sent = next(e for e in google.store.values() if e["summary"] == "Cafe shift")
+    sent["start"] = {"dateTime": "2027-03-11T10:00:00+11:00"}
+    google.click("#gbar >> text=Sync")
+    synced(google)
+    assert google.evaluate("[S.events[0].start, S.events[0].dur]") == [10, 3]
+    assert google.calls == ["POST"]
+    del google.store[sent["id"]]
+    google.evaluate("for (const k in S.gmap) S.gmap[k].t = 0")
+    google.click("#gbar >> text=Sync")
+    synced(google)
+    assert google.evaluate("S.events.length") == 1
+    assert google.calls == ["POST"]
+
+
+def test_disconnect_keeps_google_as_it_is(google):
+    google.click("#gbar >> text=Options")
+    google.click("#da >> text=Disconnect")
+    google.clock.run_for(3000)
+    assert google.locator("#cal .gev").count() == 0
+    assert google.evaluate("localStorage.getItem(KEY + '-g')") is None
+    assert google.calls == []
+
+
+def test_google_needs_the_website(page):
+    page.click("nav >> text=Week")
+    page.click("#gbar >> text=Connect")
+    assert "works on the website" in page.inner_text("#dt")

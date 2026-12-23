@@ -78,6 +78,9 @@ function drawOverview() {
           e.day <= TODAY + 14,
       )
       .map((e) => ({ d: e.day, s: e.start, t: e.title, n: clock(e.start), c: `var(--${e.kind})` })),
+    ...gShow(TODAY, TODAY + 14)
+      .filter((p) => p.day > TODAY || p.all || endOf(p) > nowH())
+      .map((p) => ({ d: p.day, s: p.start, t: p.title, n: p.all ? 'All day' : clock(p.start), c: gCol(p) })),
     ...S.due.filter((u) => u.day >= TODAY).map((u) => ({ d: u.day, s: 0, t: u.t, n: 'Due', c: '#ffcf7a' })),
     ...S.bills
       .filter((b) => b.next <= TODAY + 14)
