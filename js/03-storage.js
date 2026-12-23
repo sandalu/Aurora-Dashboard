@@ -81,6 +81,7 @@ const fresh = () => ({
   spend: [], // expenses
   income: [], // money that is not pay from shifts
   bills: [],
+  medals: {}, // the day each medal was earned
   since: [], // things to stop: the day of the last time, and the best count
   paid: {}, // what arrived for a pay day, by job and day
   jobs: [{ id: 1, n: 'My job', a: 0, b: '', sun: '', from: 24, brk: 0, next: '', every: 14 }],
@@ -162,6 +163,17 @@ function load(o) {
   }
   n.novid = 1;
   if (!o.theme) n.theme = 'aurora';
+  n.since = (Array.isArray(o.since) ? o.since : [])
+    .filter((x) => x && x.t && Number.isFinite(x.from))
+    .map((x) => ({
+      id: +x.id || n.id++,
+      t: String(x.t),
+      from: x.from,
+      best: +x.best || 0,
+      slips: +x.slips || 0,
+    }));
+  n.medals = {};
+  for (const k in o.medals || {}) if (Number.isFinite(o.medals[k])) n.medals[k] = o.medals[k];
   n.hide = Array.isArray(o.hide) ? o.hide : [];
   n.hid = Math.max(+o.hid || 8, ...[...n.habits, ...n.oldh].map((h) => h.id + 1));
   n.events = n.events.map((e) => (n.types.some((t) => t.id == e.kind) ? e : { ...e, kind: 'life' }));
@@ -242,6 +254,7 @@ if (raw) {
   }
 }
 function save() {
+  checkMedals();
   try {
     localStorage.setItem(KEY, JSON.stringify(S));
     if (!canSave) {

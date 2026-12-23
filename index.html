@@ -318,6 +318,14 @@
             </header>
             <div class="goalbars" id="goalbars"></div>
           </section>
+          <section class="c big" id="mcard">
+            <header>
+              <h2>Medals</h2>
+              <b class="num sm" id="mcount"></b>
+            </header>
+            <div id="medals"></div>
+            <div class="row" id="minfo" aria-live="polite"></div>
+          </section>
           <section class="c" style="--s: 7">
             <header><h2>Streaks</h2></header>
             <div id="streaks"></div>
@@ -607,6 +615,7 @@
       hidden
       aria-label="Photos for your vision board"
     />
+    <div id="cheer" role="status" hidden></div>
     <div id="play" hidden role="dialog" aria-label="Year replay">
       <div id="pm"></div>
       <div id="pg"></div>
@@ -668,6 +677,7 @@
     <script src="js/07-today.js"></script>
     <script src="js/08-focus.js"></script>
     <script src="js/08b-since.js"></script>
+    <script src="js/08c-medals.js"></script>
     <script src="js/09-weather.js"></script>
     <script src="js/10-week.js"></script>
     <script src="js/11-goals-and-grades.js"></script>

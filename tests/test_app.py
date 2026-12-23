@@ -769,3 +769,34 @@ def test_days_since_keeps_the_best_count_after_a_slip(page):
     page.click("#since [data-slip]")
     page.reload()
     assert "Your best is 12 days" in page.inner_text("#since")
+
+
+def test_medals_are_earned_and_taken_back_the_same_day(page):
+    page.click("#habits >> text=Read")
+    page.wait_for_selector("#cheer >> text=First light")
+    assert page.evaluate("Object.keys(S.medals)") == ["light"]
+    page.click("#habits >> text=Read")
+    page.wait_for_function("!Object.keys(S.medals).length")
+    # an older medal is kept, also after a reload
+    page.evaluate("S.medals.light = TODAY - 5; all()")
+    page.wait_for_timeout(600)
+    page.reload()
+    page.wait_for_timeout(600)
+    page.click("nav >> text=Overview")
+    assert page.inner_text("#mcount") == "1 of 16 stars"
+    page.click("#medals [data-m=week]")
+    assert "0 of 7" in page.inner_text("#minfo")
+
+
+def test_someone_with_history_gets_one_message_for_all_medals(page):
+    page.evaluate("for (let d = TODAY - 34; d <= TODAY; d++) W(d).h = { 5: true }; S.log[TODAY - 1].line = 'hi'; all()")
+    page.wait_for_selector("#cheer >> text=You already have 3 stars")
+    assert sorted(page.evaluate("Object.keys(S.medals)")) == ["light", "month", "week"]
+
+
+def test_a_backup_with_broken_new_parts_still_opens(page):
+    got = page.evaluate(
+        "(() => { const n = load({...S, since: [{t: 5, from: 3, id: '<b>'}, {t: 'x'}, null], medals: {light: 'x', week: 4}});"
+        "return [n.since.length, typeof n.since[0].t, typeof n.since[0].id, n.medals] })()"
+    )
+    assert got == [1, "string", "number", {"week": 4}]

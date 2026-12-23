@@ -24,6 +24,7 @@ async function startVision() {
   }
   drawVision();
   drawBack();
+  checkMedals();
 }
 async function keepPic(p) {
   if (!vdb)

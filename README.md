@@ -31,6 +31,7 @@ Some details I care about:
 * If a shift runs long, the app updates your pay and offers to move whatever it now overlaps.
 * Press `/` on any screen to add something or find it again.
 * Count the days since something you want to stop. A slip keeps your best count.
+* Earn 16 medals. Each one is a star, on Overview and in the night sky on Today.
 * Type `$12 lunch` and it becomes an expense in the right category.
 * A goal like *Gym 3 times a week* can fill by itself from your habits.
 * The picture on Today follows the clock, the four seasons and your weather. Press *Play the day* to watch a year go by.

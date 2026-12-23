@@ -12,6 +12,7 @@ function balance() {
   }));
 }
 function drawOverview() {
+  drawMedals();
   const y = date(TODAY).getFullYear(),
     a = idx(y, 0, 1),
     z = idx(y, 11, 31),

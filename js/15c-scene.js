@@ -480,6 +480,7 @@ function paintHero(t, dt = 0) {
   x.drawImage(beam, px * 3 - 4, -H * 0.04, W + 8, H * 0.72);
   x.globalCompositeOperation = 'source-over';
   x.globalAlpha = 1;
+  if (dark > 0.35 && !wet && k != 'fog') skyMedals(x, W, H, t, Math.min(1, (dark - 0.35) * 1.8));
   /* clouds */
   if (puffSky != k + sc.season) {
     puffSky = k + sc.season;

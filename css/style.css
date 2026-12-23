@@ -3279,3 +3279,130 @@ body[data-tone='dark']:not([data-theme='aurora']) {
   margin-top: 10px;
   gap: 8px;
 }
+
+/* ===== medals ===== */
+#medals {
+  position: relative;
+  height: 290px;
+  border-radius: 22px;
+  overflow: hidden;
+  background: radial-gradient(120% 130% at 50% 120%, #2c4a86, #14224f 45%, #0a1230);
+}
+#medals > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#medals line {
+  stroke: #ffffff26;
+  stroke-width: 1.2;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+}
+#medals line.on {
+  stroke: #ffe2a0b0;
+  stroke-width: 1.6;
+  stroke-dasharray: none;
+}
+.ms {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #8593c4;
+}
+.ms svg {
+  width: 17px;
+  transition: transform 0.25s;
+}
+.ms.on {
+  color: #ffe2a0;
+}
+.ms.on svg {
+  width: 28px;
+  filter: drop-shadow(0 0 7px #ffc95ecc);
+}
+.ms:hover svg,
+.ms[aria-pressed='true'] svg {
+  transform: scale(1.25);
+}
+.ms[aria-pressed='true'] {
+  box-shadow: inset 0 0 0 1.5px #ffffff80;
+}
+.ms span {
+  position: absolute;
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: #b3bfe4;
+}
+.ms.on span {
+  color: #fff;
+}
+#minfo {
+  margin-top: 14px;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+}
+#minfo .bar {
+  flex: 1 1 100%;
+}
+#cheer {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 98;
+  pointer-events: none;
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: max-content;
+  max-width: 92vw;
+  padding: 14px 24px 14px 18px;
+  border-radius: 24px;
+  background: #101a40;
+  color: #fff;
+  box-shadow: 0 14px 40px #0009;
+}
+#cheer[hidden] {
+  display: none;
+}
+#cheer svg {
+  width: 38px;
+  flex: none;
+  color: #ffd98a;
+  filter: drop-shadow(0 0 9px #ffc95e);
+}
+#cheer span span,
+#cheer b {
+  display: block;
+}
+#cheer .soft {
+  color: #c3cdec;
+}
+#cheer b {
+  font: 600 20px/1.25 var(--disp);
+}
+@media (max-width: 760px) {
+  #medals {
+    height: 340px;
+  }
+  .ms span {
+    display: none;
+  }
+  .ms.on svg {
+    width: 23px;
+  }
+  .ms {
+    width: 38px;
+    height: 38px;
+    margin: -19px 0 0 -19px;
+  }
+}

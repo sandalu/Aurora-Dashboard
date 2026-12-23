@@ -137,6 +137,13 @@ function findAll(q) {
       );
   for (const x of S.since)
     add(x.t, `Days since, ${sinceDays(x)}`, () => (go('today'), flash('[data-card=since]')), 1);
+  for (const m of MEDALS)
+    add(
+      m.n,
+      S.medals[m.id] != null ? 'Medal, earned' : 'Medal',
+      () => ((mPick = m.id), go('overview'), flash('#mcard')),
+      4,
+    );
   for (const p of V) if (p.t) add(p.t, 'Vision board', () => (go('overview'), flash('#vcard')), 3);
   return out.sort((a, b) => a.r - b.r).slice(0, 7);
 }
