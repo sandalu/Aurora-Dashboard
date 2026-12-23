@@ -105,7 +105,6 @@ function drawMoney() {
     extra = S.income.filter((x) => x.day >= a && x.day <= b),
     got = inFor(a, b),
     out = spentIn(a, b),
-    left = got - out,
     plan = S.cats.reduce((s, c) => s + (+c.b || 0), 0),
     toCome = pays.filter((r) => r.got == null).reduce((s, r) => s + r.a, 0),
     next = jobs()
@@ -115,9 +114,7 @@ function drawMoney() {
     name = mName(my, mm),
     pd = next && next.n - TODAY;
   $('#mtitle').innerHTML =
-    (got || out
-      ? `${cash(left)} ${left < 0 ? 'over' : 'left'} in ${name}.`
-      : `Nothing added for ${name} yet.`) +
+    `Your money in ${name}.` +
     (next ? ` <span class="soft">Pay day ${pd == 0 ? 'is ' : ''}${inDays(pd)}.</span>` : '');
   $('#mnow').hidden = my == date(TODAY).getFullYear() && mm == date(TODAY).getMonth();
   $('#mtiles').innerHTML = [
@@ -132,12 +129,6 @@ function drawMoney() {
       'var(--in)',
     ],
     ['Spent', cash(out), plan ? `of ${cash(plan)} planned` : 'Set a budget to compare', 'var(--out)'],
-    [
-      'Left',
-      (left < 0 ? '-' : '') + cash(left),
-      left < 0 ? 'More went out than came in' : 'Money in, less what you spent',
-      '',
-    ],
     [
       'Next pay',
       next ? cash(next.m) : '$0',
@@ -237,6 +228,7 @@ function drawMoney() {
         .join('') ||
     '<p class="empty">Pay from your shifts shows here by itself. Add anything else, like a refund.</p>';
   drawPay();
+  drawLeft();
 }
 const amount = (v) => Math.round((+v || 0) * 100) / 100;
 function editSpend(x) {

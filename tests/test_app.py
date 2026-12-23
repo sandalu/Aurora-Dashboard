@@ -872,3 +872,28 @@ def test_breathe_for_a_minute_counts_and_can_fill_a_habit(page):
 def test_sleep_shows_hours_and_minutes(page):
     page.evaluate("setSleep(5.5)")
     assert "5h 30m" in page.text_content("#sleep")
+
+
+def test_money_left_counts_bills_and_adds_usuals_with_one_tap(page):
+    page.evaluate("""
+        S.cats.forEach((c) => (c.b = 0)); S.cats[0].b = 300;
+        for (let i = 1; i < 4; i++) S.spend.push({id: nid(), t: 'Coffee', a: 5, day: TODAY - i, cat: 'food'});
+        S.bills.push({id: nid(), t: 'Phone', a: 25, every: 'm', cat: 'home', next: TODAY + 2, d: 12});
+        S.bills.push({id: nid(), t: 'Bus pass', a: 10, every: 'w', cat: 'move', next: TODAY + 1});
+        all();
+    """)
+    page.click("nav >> text=Money")
+    assert page.evaluate("leftIn(my, mm).left") == 285
+    # today is 10 March: the phone once, and the bus pass on 11, 18 and 25 March
+    assert "$55 of it is for bills. The rest is about $10 a day for 22 days." in page.inner_text("#lsay")
+    page.click("#lchips [data-ns]")
+    assert "1 day with no spending" in page.inner_text("#lnote")
+    page.click("#lchips >> text=Coffee")
+    assert page.evaluate("leftIn(my, mm).left") == 280
+    assert page.locator("#receipt [data-id]").count() == 4
+    assert page.is_disabled("#lchips [data-ns]")
+    page.click("#toast button")
+    assert page.evaluate("leftIn(my, mm).left") == 285
+    # money in is used in place of the budget as soon as there is some
+    page.evaluate("S.income.push({id: nid(), t: 'Gift', a: 1000, day: TODAY}); all()")
+    assert page.evaluate("leftIn(my, mm).left") == 985
