@@ -34,6 +34,7 @@ Some details I care about:
 * See what is left this month after your bills, and add the things you buy often with one tap. They print on a receipt.
 * Grow a tree. Each day with a finished habit is a leaf, each full sky is a blossom. Drag forward to see where you are going.
 * Check your Australian PR points with the test in use today and the new one from 1 July 2027, side by side.
+* Get a weekly review written from what you really logged, and a focus for next week that is measured.
 * Count the days since something you want to stop. A slip keeps your best count.
 * Earn 16 medals. Each one is a star, on Overview and in the night sky on Today.
 * Play your month as a short story, and save it as a picture. Money is never on the picture.

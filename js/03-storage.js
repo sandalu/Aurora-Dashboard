@@ -56,7 +56,8 @@ const fresh = () => ({
   pt: {}, // answers for the points check
   unis: [],
   prop: '',
-  review: {},
+  review: {}, // notes typed before the review was written for you
+  focus: {}, // the focus of each week, by week number
   pay: {},
   types: TYPES.map((t) => ({ ...t })),
   water: {
@@ -206,6 +207,12 @@ function load(o) {
   n.pt = {};
   const pt = o.pt && typeof o.pt == 'object' ? o.pt : oldPoints(o.pts);
   for (const k in pt) if (typeof pt[k] == 'string') n.pt[k] = pt[k];
+  n.focus = {};
+  for (const w in o.focus || {}) {
+    const x = o.focus[w];
+    if (x && ['habit', 'sleep', 'tow', 'plans'].includes(x.k) && x.n > 0)
+      n.focus[+w] = { k: x.k, n: +x.n, ...(x.k == 'habit' ? { h: +x.h } : {}) };
+  }
   n.medals = {};
   for (const k in o.medals || {}) if (Number.isFinite(o.medals[k])) n.medals[k] = o.medals[k];
   n.hide = Array.isArray(o.hide) ? o.hide : [];

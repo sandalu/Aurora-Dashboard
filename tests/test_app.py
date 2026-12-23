@@ -971,3 +971,58 @@ def test_older_points_answers_move_over_and_age_is_asked_again(page):
         "load({ ...S, roads: [{ t: 'Road to PR', x: 'pr', s: [{ t: 'a', n: '65 points is the minimum. Real invitations often need more.' }, { t: 'b', n: 'mine' }] }] }).roads[0].s.map((s) => s.n)"
     )
     assert "1 July 2027" in note[0] and note[1] == "mine"
+
+
+def test_review_is_written_from_what_was_logged(page):
+    # today is Wednesday 10 March 2027. Look at the week before
+    page.click("nav >> text=Week")
+    page.evaluate("wk = wkOf(TODAY) - 1; drawWeek()")
+    assert "nothing to say" in page.inner_text("#rvf")
+    assert page.locator("#rvf textarea").count() == 0
+    page.evaluate("""
+        const a = (wkOf(TODAY) - 1) * 7;
+        for (let d = a; d < a + 7; d++) { W(d).h = { 5: true }; W(d).s = d < a + 4 ? 5 : 6; }
+        W(a + 6).sick = 1;
+        S.events.push({id: 901, title: 'Dentist', day: a, start: 9, dur: 1, kind: 'life', done: false});
+        S.events.push({id: 902, title: 'Away', day: a, start: 9, dur: 1, kind: 'life', done: false, x: 'cancel'});
+        all();
+    """)
+    good, bad = page.evaluate("(() => { const r = reviewOf(wk); return [r.good.map((x) => x.slice(0, 2)), r.bad.map((x) => x.slice(0, 2))] })()")
+    # the sick day is left out, and so is the cancelled plan
+    assert ["Read", "6 of 6 days"] in good
+    assert ["1 plan not ticked", "Dentist"] in bad
+    assert any(x[0] == "Short sleep" for x in bad)
+    assert "1 sick day not counted" in page.inner_text("#rvw")
+    # a focus can not be chosen for a week that is over
+    page.evaluate("wk = wkOf(TODAY) - 2; drawWeek()")
+    assert page.locator("#rvf [data-own]").count() == 0
+    page.evaluate("wk = wkOf(TODAY) - 1; drawWeek()")
+    # untick a day, and the review follows
+    page.evaluate("W(wk * 7).h = {}; all()")
+    assert "5 of 6 days" in page.inner_text("#rvf")
+
+
+def test_focus_is_measured_the_next_week(page):
+    page.click("nav >> text=Week")
+    page.evaluate("wk = wkOf(TODAY) - 1; drawWeek()")
+    page.click("#rvf [data-own]")
+    page.select_option("#db [name=w]", "h5")
+    page.fill("#db [name=n]", "9")
+    page.click("#da .main")
+    assert page.inner_text("#de") == "A week has 7 days."
+    page.fill("#db [name=n]", "2")
+    page.click("#da .main")
+    page.evaluate("W(TODAY - 1).h = { 5: true }; all()")
+    page.reload()
+    assert "Read on 2 days" in page.inner_text("#wfocus") and "1 of 2" in page.inner_text("#wfocus")
+    page.click("#habits >> text=Read")
+    assert "Done" in page.inner_text("#wfocus")
+    page.click("nav >> text=Week")
+    assert "Done. You reached 2." in page.inner_text("#rvf .rvc")
+
+
+def test_older_review_notes_are_kept(page):
+    page.evaluate("S.review[wkOf(TODAY)] = ['Went <b>great</b>', '', 'Rest']; S = load(JSON.parse(JSON.stringify(S))); all()")
+    page.click("nav >> text=Week")
+    page.click("#rvf summary")
+    assert "Went <b>great</b>" in page.inner_text(".rvo")

@@ -69,6 +69,7 @@
               >
             </header>
             <div class="habits" id="habits"></div>
+            <p id="wfocus" hidden></p>
           </section>
           <section data-card="todo" class="c" style="--s: 4">
             <header>
@@ -424,15 +425,12 @@
           </section>
           <section class="c big">
             <header>
-              <h2>Sunday review</h2>
+              <h2>Weekly review</h2>
               <span class="soft sm" id="rvw"></span>
             </header>
             <div class="stat3" id="rvs"></div>
-            <div id="rvf">
-              <label>What went well?<textarea rows="2" data-r="0"></textarea></label
-              ><label>What slipped?<textarea rows="2" data-r="1"></textarea></label
-              ><label>One focus for next week<textarea rows="2" data-r="2"></textarea></label>
-            </div>
+            <div id="rvf"></div>
+            <p class="soft sm" id="rvtrue"></p>
             <button class="btn main" id="rvn">Plan next week</button>
           </section>
         </div>
@@ -769,6 +767,7 @@
     <script src="js/08d-breathe.js"></script>
     <script src="js/09-weather.js"></script>
     <script src="js/10-week.js"></script>
+    <script src="js/10b-review.js"></script>
     <script src="js/11-goals-and-grades.js"></script>
     <script src="js/12-money.js"></script>
     <script src="js/12b-left.js"></script>
