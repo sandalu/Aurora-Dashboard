@@ -45,8 +45,7 @@ function drawRoads() {
   );
   $$('#roadlist .roadw').forEach((e, i) => (e.scrollLeft = at[i] || 0));
   $$('#roads [data-x]').forEach((c) => (c.hidden = !S.roads.some((r) => r.x == c.dataset.x)));
-  $$('#ptf select').forEach((s, i) => (s.value = S.pts[i] || 0));
-  pts();
+  drawPoints();
   if (document.activeElement != $('#prop')) $('#prop').value = S.prop;
   words();
   drawUnis();
@@ -144,118 +143,6 @@ $('#roadlist').onkeydown = (e) => {
     e.preventDefault();
     flipStop(g.dataset.k);
   }
-};
-const PT = [
-  [
-    'Age when invited',
-    [
-      ['25 to 32', 30],
-      ['18 to 24', 25],
-      ['33 to 39', 25],
-      ['40 to 44', 15],
-    ],
-  ],
-  [
-    'English',
-    [
-      ['Not tested yet', 0],
-      ['Competent', 0],
-      ['Proficient', 10],
-      ['Superior', 20],
-    ],
-  ],
-  [
-    'Highest degree',
-    [
-      ['Bachelor or Master', 15],
-      ['PhD', 20],
-      ['Diploma or trade', 10],
-    ],
-  ],
-  [
-    'Skilled work in Australia',
-    [
-      ['Under 1 year', 0],
-      ['1 to 2 years', 5],
-      ['3 to 4 years', 10],
-      ['5 to 7 years', 15],
-      ['8 or more', 20],
-    ],
-  ],
-  [
-    'Skilled work overseas',
-    [
-      ['Under 3 years', 0],
-      ['3 to 4 years', 5],
-      ['5 to 7 years', 10],
-      ['8 or more', 15],
-    ],
-  ],
-  [
-    'Australian study rule',
-    [
-      ['Met', 5],
-      ['Not met', 0],
-    ],
-  ],
-  [
-    'Regional study',
-    [
-      ['Not sure yet', 0],
-      ['Yes', 5],
-      ['No', 0],
-    ],
-  ],
-  [
-    'Research degree in STEM',
-    [
-      ['No', 0],
-      ['Yes', 10],
-    ],
-  ],
-  [
-    'Professional year',
-    [
-      ['No', 0],
-      ['Yes', 5],
-    ],
-  ],
-  [
-    'Community language test',
-    [
-      ['No', 0],
-      ['Yes', 5],
-    ],
-  ],
-  [
-    'Partner',
-    [
-      ['Not answered', 0],
-      ['Single, or partner is citizen or PR', 10],
-      ['Skilled partner applying', 10],
-      ['Partner with competent English', 5],
-      ['Partner, none of these', 0],
-    ],
-  ],
-];
-$('#ptf').innerHTML = PT.map(
-  (p, i) =>
-    `<label>${p[0]}<select data-i="${i}">${p[1].map((o, j) => `<option value="${j}">${o[0]} (${o[1]})</option>`).join('')}</select></label>`,
-).join('');
-const pts = () => {
-  const v = $$('#ptf select').map((s, i) => PT[i][1][s.value][1]),
-    work = Math.min(20, v[3] + v[4]),
-    t = v.reduce((a, b) => a + b, 0) - v[3] - v[4] + work;
-  $('#ptt').textContent = t;
-  $('#ptb').style.width = Math.min(100, (t / 65) * 100) + '%';
-  $('#ptn').textContent =
-    (t >= 65 ? 'You are at the 65 minimum or above.' : `${65 - t} more to reach the 65 minimum.`) +
-    ` With nomination: ${t + 5} for the 190 visa, ${t + 15} for the 491.`;
-};
-$('#ptf').onchange = () => {
-  S.pts = $$('#ptf select').map((s) => +s.value);
-  save();
-  pts();
 };
 const US = ['To contact', 'Emailed', 'Meeting booked', 'Applying', 'Offer'];
 const drawUnis = () =>

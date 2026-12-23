@@ -916,3 +916,58 @@ def test_the_tree_has_one_leaf_for_each_day_and_looks_ahead(page):
     assert page.inner_text("#tday") == "Day 19"
     # after 365 days a new tree starts
     assert page.evaluate("(() => { W(TODAY - 400).h = { 5: true }; const T = treeYear(); return [T.k, T.now] })()") == [1, 36]
+
+
+def points(page, **a):
+    return page.evaluate("(a) => { const r = score(a); return [r.now, r.then] }", a)
+
+
+def test_points_for_the_test_today_and_the_new_one(page):
+    # age and English
+    ages = {"18": (25, 35), "21": (25, 40), "25": (30, 40), "30": (30, 32), "33": (25, 32), "34": (25, 24)}
+    ages |= {"37": (25, 16), "40": (15, 8), "42": (15, 4), "44": (15, 0)}
+    for k, v in ages.items():
+        assert points(page, age=k) == list(v), k
+    assert points(page, eng="s") == [20, 40]
+    # work: capped at 20 today, one amount in the new test
+    assert points(page, au="8", os="8", work="1") == [20, 20]
+    # priority skills take the place of the qualification
+    assert points(page, edu="b", prio="y") == [15, 50]
+    assert points(page, edu="phd", prio="y") == [20, 50]
+    # only today: STEM research and professional year. Regional is not in the new 189
+    assert points(page, stem="y", py="y", reg="y", lang="y", study="y") == [30, 10]
+    # the nine partner rows of the new table
+    assert points(page, par="no") == [10, 20]
+    rows = {("phd", "s"): 20, ("phd", "p"): 15, ("phd", ""): 10, ("b", "s"): 15, ("b", "p"): 10, ("b", ""): 5}
+    rows |= {("", "s"): 10, ("", "p"): 5, ("", "c"): 0}
+    for (q, e), want in rows.items():
+        assert points(page, par="y", pq=q, pe=e)[1] == want, (q, e)
+    assert points(page, par="y", pe="c", ps="y")[0] == 10
+    assert points(page, par="y", pe="c")[0] == 5
+    assert points(page, par="o", pe="s", pq="phd") == [5, 0]
+
+
+def test_points_card_saves_answers_and_shows_both_tests(page):
+    page.click("nav >> text=Roads")
+    page.click("#roadlist [data-start=pr]")
+    page.click("#da .main")
+    assert "Still to answer" in page.inner_text("#pttodo")
+    for k, v in {"age": "30", "eng": "s", "edu": "b", "study": "y", "reg": "y", "par": "no"}.items():
+        page.select_option(f"#ptf [data-p={k}]", v)
+    assert page.locator("#ptt .ptn").all_inner_texts() == ["85", "117"]
+    # the 190 gets the regional 5 and a state group of 5 to 25
+    assert "127 to 147" in page.inner_text("#ptt")
+    assert not page.is_visible("#pttodo")
+    page.reload()
+    assert page.evaluate("S.pt.eng") == "s"
+
+
+def test_older_points_answers_move_over_and_age_is_asked_again(page):
+    got = page.evaluate("load({ ...S, pt: undefined, pts: [1, 3, 0, 1, 0, 0, 0, 0, 0, 0, 2] }).pt")
+    assert got == {"eng": "s", "edu": "b", "au": "1", "study": "y", "par": "y", "pe": "c", "ps": "y"}
+    # answers nobody touched are not counted as answers
+    assert page.evaluate("load({ ...S, pt: undefined, pts: Array(11).fill(0) }).pt") == {}
+    note = page.evaluate(
+        "load({ ...S, roads: [{ t: 'Road to PR', x: 'pr', s: [{ t: 'a', n: '65 points is the minimum. Real invitations often need more.' }, { t: 'b', n: 'mine' }] }] }).roads[0].s.map((s) => s.n)"
+    )
+    assert "1 July 2027" in note[0] and note[1] == "mine"

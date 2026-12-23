@@ -7,11 +7,11 @@ const ROADS = {
     x: 'pr',
     s: [
       ['Finish your degree', 'Your degree is the base for the graduate visa and your points.'],
-      ['English test', 'A higher English score is the quickest way to add points, up to 20.'],
+      ['English test', 'A higher English score adds up to 20 points today, and up to 40 from 1 July 2027.'],
       ['Graduate visa (485)', 'Apply within 6 months of finishing your course.'],
       ['Skills assessment', 'The assessing body depends on the occupation you choose.'],
       ['Skilled job in Australia', 'Some states look at how long you have lived and worked there.'],
-      ['Points and EOI', '65 points is the minimum. Real invitations often need more.'],
+      ['Points and EOI', '65 points is the minimum today. A new points table starts on 1 July 2027.'],
       ['State nomination invite', 'Each state and territory has its own rules and invites.'],
       ['PR granted', 'You made it.'],
     ],

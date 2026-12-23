@@ -52,7 +52,8 @@ const fresh = () => ({
   },
   grades: [],
   roads: [],
-  pts: Array(11).fill(0),
+  pts: [], // answers for the points check before the new test was added
+  pt: {}, // answers for the points check
   unis: [],
   prop: '',
   review: {},
@@ -122,7 +123,9 @@ function loadRoads(old, shown) {
         t: String(r.t),
         c: Math.abs(+r.c) || 0,
         x: ROADS[r.x] ? r.x : '',
-        s: r.s.filter((s) => s && s.t).map((s) => ({ t: String(s.t), n: String(s.n || ''), d: !!s.d })),
+        s: r.s
+          .filter((s) => s && s.t)
+          .map((s) => ({ t: String(s.t), n: OLDNOTE[s.n] || String(s.n || ''), d: !!s.d })),
       }));
   return ['pr', 'phd']
     .filter((k) => shown || (old && old[k] && old[k].some(Boolean)))
@@ -135,6 +138,34 @@ function loadRoads(old, shown) {
         s: r.s.map(([t, n], i) => ({ t, n, d: !!(old && old[k] && old[k][i]) })),
       };
     });
+}
+/* notes on the PR road that the new points test made out of date. A note you changed yourself stays */
+const OLDNOTE = {
+  'A higher English score is the quickest way to add points, up to 20.':
+    'A higher English score adds up to 20 points today, and up to 40 from 1 July 2027.',
+  '65 points is the minimum. Real invitations often need more.':
+    '65 points is the minimum today. A new points table starts on 1 July 2027.',
+};
+/* the first points check kept the place of each answer in a list. Its age groups do not fit the new test,
+   so age is asked again */
+function oldPoints(l) {
+  if (!Array.isArray(l) || !l.some(Boolean)) return {};
+  const at = (i, v) => v[+l[i] || 0] || '',
+    p = {
+      eng: at(1, ['', 'c', 'p', 's']),
+      edu: at(2, ['b', 'phd', 'd']),
+      au: at(3, ['', '1', '3', '5', '8']),
+      os: at(4, ['', '3', '5', '8']),
+      study: at(5, ['y', '']),
+      reg: at(6, ['', 'y', '']),
+      stem: at(7, ['', 'y']),
+      py: at(8, ['', 'y']),
+      lang: at(9, ['', 'y']),
+      par: at(10, ['', 'no', 'y', 'y', 'x']),
+      pe: at(10, ['', '', 'c', 'c']),
+      ps: at(10, ['', '', 'y']),
+    };
+  return Object.fromEntries(Object.entries(p).filter((x) => x[1]));
 }
 function syncTypes() {
   for (const k in KIND) delete KIND[k];
@@ -172,6 +203,9 @@ function load(o) {
       best: +x.best || 0,
       slips: +x.slips || 0,
     }));
+  n.pt = {};
+  const pt = o.pt && typeof o.pt == 'object' ? o.pt : oldPoints(o.pts);
+  for (const k in pt) if (typeof pt[k] == 'string') n.pt[k] = pt[k];
   n.medals = {};
   for (const k in o.medals || {}) if (Number.isFinite(o.medals[k])) n.medals[k] = o.medals[k];
   n.hide = Array.isArray(o.hide) ? o.hide : [];
