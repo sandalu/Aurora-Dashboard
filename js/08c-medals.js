@@ -61,7 +61,7 @@ const checkMedals = () => {
   mTimer = setTimeout(award, 350);
 };
 function award() {
-  if (!S.name || $('#dlg').open || gs) return checkMedals();
+  if (!S.name || $('#dlg').open || $('#story').open || gs) return checkMedals();
   const f = facts(),
     won = [];
   let gone = false;

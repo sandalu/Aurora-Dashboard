@@ -6,9 +6,8 @@ const SEASONS = ['summer', 'autumn', 'winter', 'spring'],
       : /^(Australia|Antarctica)|Auckland|Johannesburg|Sao_Paulo|Buenos|Santiago|Harare|Fiji/.test(
           Intl.DateTimeFormat().resolvedOptions().timeZone || '',
         );
-function seasonNow() {
-  const m = new Date().getMonth(),
-    i = Math.floor(((m + 1) % 12) / 3); // December, January and February are 0
+function seasonNow(m = new Date().getMonth()) {
+  const i = Math.floor(((m + 1) % 12) / 3); // December, January and February are 0
   return SEASONS[south() ? i : (i + 2) % 4];
 }
 let tour = null; // while Play the day runs: { h, season }

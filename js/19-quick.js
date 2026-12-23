@@ -50,6 +50,7 @@ function findAll(q) {
     flash(`#cal [data-k="${CSS.escape(k)}"]`);
   };
   for (const s of SC) if (S.show[s[0]] !== 0) add(s[1], 'Screen', () => go(s[0]), 0);
+  if (storyMonths().length) add('Your month as a story', 'Play', () => openStory(), 0);
   add('Settings', 'Screen', () => settings(), 0);
   for (const e of S.events)
     add(
@@ -182,7 +183,7 @@ function drawQuick() {
   $('#qi').setAttribute('aria-activedescendant', qSel >= 0 ? 'qr' + qSel : '');
 }
 function openQuick() {
-  if ($('#dlg').open || $('#quick').open || gs || !$('#play').hidden) return;
+  if ($('#dlg').open || $('#quick').open || $('#story').open || gs || !$('#play').hidden) return;
   qWant = '';
   qSel = -1;
   $('#qi').value = '';

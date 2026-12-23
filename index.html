@@ -251,7 +251,10 @@
         </p>
       </div>
       <div class="screen" id="overview" hidden>
-        <div class="pagehead row"><h1 class="grow" id="otitle"></h1></div>
+        <div class="pagehead row">
+          <h1 class="grow" id="otitle"></h1>
+          <button class="btn main" id="splay"></button>
+        </div>
         <div class="grid">
           <section class="c" style="--s: 7">
             <header><h2 id="onumt"></h2></header>
@@ -615,6 +618,19 @@
       hidden
       aria-label="Photos for your vision board"
     />
+    <dialog id="story" aria-label="Your month as a story">
+      <canvas id="stsky" aria-hidden="true"></canvas>
+      <div id="stbars" aria-hidden="true"></div>
+      <div class="row" id="sttop">
+        <select id="stm" aria-label="Month"></select
+        ><span class="grow"></span><button class="btn" id="stpause">Pause</button
+        ><button class="btn" id="stclose">Close</button>
+      </div>
+      <div id="stbody" aria-live="polite"></div>
+      <div class="row" id="stnav">
+        <button class="btn" id="stback">Back</button><button class="btn main" id="stnext">Next</button>
+      </div>
+    </dialog>
     <div id="cheer" role="status" hidden></div>
     <div id="play" hidden role="dialog" aria-label="Year replay">
       <div id="pm"></div>
@@ -693,6 +709,7 @@
     <script src="js/16-settings.js"></script>
     <script src="js/16b-guide.js"></script>
     <script src="js/18-google.js"></script>
+    <script src="js/14d-story.js"></script>
     <script src="js/19-quick.js"></script>
     <script src="js/17-start.js"></script>
   </body>

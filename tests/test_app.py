@@ -800,3 +800,55 @@ def test_a_backup_with_broken_new_parts_still_opens(page):
         "return [n.since.length, typeof n.since[0].t, typeof n.since[0].id, n.medals] })()"
     )
     assert got == [1, "string", "number", {"week": 4}]
+
+
+MONTH = """
+    const [a, z] = span2(2027, 1);
+    for (let d = a; d <= z; d++) { W(d).h = { 5: true, 2: d % 2 == 0 }; W(d).s = 7.5; W(d).tow = 1; }
+    S.events.push({id: 801, title: 'Cafe', day: a + 5, start: 9, dur: 6, kind: 'shift', done: true});
+    S.spend.push({id: 802, t: 'Rent secret', a: 777, day: a + 2, cat: 'home'});
+    all();
+"""
+
+
+def test_month_story_shows_the_last_whole_month(page):
+    page.evaluate(MONTH)
+    page.click("nav >> text=Overview")
+    assert page.inner_text("#splay") == "Play your February"
+    page.click("#splay")
+    seen = []
+    for _ in range(8):
+        seen.append(page.inner_text("#stbody"))
+        if page.is_disabled("#stnext"):
+            break
+        page.click("#stnext")
+    text = "\n".join(seen)
+    assert "You lit up 28 of 28 days." in text and "Your longest run was 28 days." in text
+    assert "You worked 6 hours." in text and "$777" in text
+    assert page.evaluate("st.f.best.map((x) => [x.h.n, x.n])") == [["Sleep well", 28], ["Read", 28], ["Study", 14]]
+    assert page.evaluate("st.f.hab") == 70
+    # the picture downloads, and money is never on it
+    assert "777" not in page.evaluate("JSON.stringify(storyNums(st.f))")
+    with page.expect_download() as d:
+        page.click("#stbody >> text=Save as picture")
+    assert d.value.suggested_filename == "Aurora February 2027.png"
+    page.keyboard.press("Escape")
+    assert not page.is_visible("#story")
+
+
+def test_month_story_moves_by_itself_and_can_pause(page):
+    page.evaluate(MONTH)
+    page.evaluate("openStory()")
+    page.click("#stpause")
+    page.evaluate("st.t = LONG - 50")
+    page.wait_for_timeout(400)
+    assert page.evaluate("st.i") == 0
+    page.click("#stpause")
+    page.wait_for_function("st.i == 1")
+    page.keyboard.press("ArrowLeft")
+    assert page.evaluate("st.i") == 0
+
+
+def test_month_story_button_waits_for_something_to_tell(page):
+    page.click("nav >> text=Overview")
+    assert not page.is_visible("#splay")
