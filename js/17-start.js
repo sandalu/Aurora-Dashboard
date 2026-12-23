@@ -76,6 +76,7 @@ function all() {
   drawDue();
   drawLines();
   drawSince();
+  drawBreathe();
   drawWeek();
   drawGoals();
   drawMoney();

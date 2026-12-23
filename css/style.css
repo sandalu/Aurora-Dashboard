@@ -3622,3 +3622,117 @@ body[data-tone='dark']:not([data-theme='aurora']) {
     gap: 22px 12px;
   }
 }
+
+/* ===== look after yourself: water, breathe and sleep, each in its own light ===== */
+#today #water {
+  background: linear-gradient(165deg, #2a5f96d9, #173a6ad9 55%, #10274fd9);
+  --ink: #f2f9ff;
+  --soft: #bcd6f2;
+  color: var(--ink);
+}
+#today #breathe {
+  background: linear-gradient(165deg, #1f6d68d9, #2f4a86d9 60%, #4a3d8ad9);
+  --ink: #f3fffb;
+  --soft: #c4dcec;
+  color: var(--ink);
+}
+#today .sleep {
+  background: linear-gradient(#0c1236, #1b1f56 62%, #3f2d6e);
+  --ink: #fff;
+  --soft: #c3c6ee;
+  --slt: #ffffff24;
+  --sl: #b9b0ff;
+  --sl2: #8f88e6;
+  color: var(--ink);
+}
+[data-tone='light'] #today #water {
+  background: linear-gradient(165deg, #e2f1ff, #b9dcf8);
+  --ink: #0c2c4b;
+  --soft: #35587a;
+}
+[data-tone='light'] #today #breathe {
+  background: linear-gradient(165deg, #cff5e6, #cfe0fb 60%, #dcd3fa);
+  --ink: #123a44;
+  --soft: #3a5a6e;
+}
+#water .wtop > svg {
+  height: 232px;
+}
+[data-card='breathe'] {
+  display: flex;
+  flex-direction: column;
+}
+#brgo {
+  position: relative;
+  flex: 1;
+  display: grid;
+  place-items: center;
+  min-height: 250px;
+  border-radius: 24px;
+}
+#brgo > * {
+  grid-area: 1/1;
+}
+#brgo svg {
+  width: min(270px, 100%);
+  overflow: visible;
+}
+#brword {
+  font: 600 21px var(--disp);
+  position: relative;
+}
+.pt {
+  transform: translateX(26px);
+  transform-box: view-box;
+  opacity: 0.42;
+  transition: transform 6s cubic-bezier(0.45, 0, 0.55, 1);
+}
+#flower {
+  transform-origin: 100px 100px;
+  transform: scale(0.82);
+  transition: transform 6s cubic-bezier(0.45, 0, 0.55, 1);
+}
+.in .pt {
+  transform: translateX(46px);
+  transition-duration: 4s;
+}
+.in #flower {
+  transform: scale(1.16) rotate(40deg);
+  transition-duration: 4s;
+}
+[data-tone='light'] .pt {
+  opacity: 0.55;
+}
+[data-motion='off'] :is(.pt, #flower) {
+  transition: none;
+}
+#brdots {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin: 10px 0;
+}
+#brdots i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ink);
+  opacity: 0.22;
+  transition: opacity 0.6s;
+}
+#brdots .on {
+  opacity: 0.95;
+}
+#brnote {
+  text-align: center;
+}
+[data-card='sleep'] {
+  display: flex;
+  flex-direction: column;
+}
+#sleep {
+  margin: auto 0;
+}
+#sleep svg {
+  max-width: 350px;
+}

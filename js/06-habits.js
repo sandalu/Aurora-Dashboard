@@ -11,7 +11,9 @@ function done(h, d = TODAY) {
     ? ml(d) >= (l.wg || S.water.goal)
     : h.a == 'sleep'
       ? (l.s || 0) >= 7
-      : !!(l.h && l.h[h.id]);
+      : h.a == 'breathe'
+        ? (l.br || 0) > 0
+        : !!(l.h && l.h[h.id]);
 }
 /* the habits someone had on a day: a new habit does not count against older days */
 const had = (d) => [...S.habits, ...S.oldh].filter((h) => (h.from ?? d) <= d && d < (h.end ?? d + 1)),
@@ -41,6 +43,9 @@ function toggle(i, d) {
   } else if (a == 'sleep') {
     if (on) delete l.s;
     else l.s = 7;
+  } else if (a == 'breathe') {
+    if (on) delete l.br;
+    else l.br = 1;
   } else {
     l.h = l.h || {};
     l.h[h.id] = !on;
@@ -109,6 +114,7 @@ const LINKED = {
   water: ['Drink water', '', '#5aa9e0', 0, 'Follows the Water card'],
   gym: ['Gym', '', '#e2785a', 1, 'Follows the Gym card'],
   sleep: ['Sleep well', '7 hours or more', '#a98cf0', 3, 'Follows the Sleep card'],
+  breathe: ['Breathe', '1 minute', '#7fd8c4', 9, 'Follows the Breathe card'],
 };
 $('#hedit').onclick = () => {
   let rows = S.habits.map((h) => ({ ...h })),

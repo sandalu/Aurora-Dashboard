@@ -30,6 +30,7 @@ Some details I care about:
 * Type `lecture every mon 9am to 11am` and it lands in the calendar for 12 weeks.
 * If a shift runs long, the app updates your pay and offers to move whatever it now overlaps.
 * Press `/` on any screen to add something or find it again.
+* Pour your water, breathe for a minute with the flower, and drag the moon to log your sleep.
 * Count the days since something you want to stop. A slip keeps your best count.
 * Earn 16 medals. Each one is a star, on Overview and in the night sky on Today.
 * Play your month as a short story, and save it as a picture. Money is never on the picture.

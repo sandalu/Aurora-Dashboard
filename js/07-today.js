@@ -272,6 +272,16 @@ $('#wedit').onclick = () =>
       all();
     },
   );
+/* a few still stars behind the moon */
+const NIGHT = (() => {
+  const r = rand(77);
+  return [...Array(34)]
+    .map(
+      () =>
+        `<circle cx="${Math.round(r() * 300)}" cy="${Math.round(r() * 150)}" r="${(0.5 + r()).toFixed(1)}" fill="#fff" opacity="${(0.25 + r() * 0.6).toFixed(2)}"/>`,
+    )
+    .join('');
+})();
 function drawSleep() {
   const s = L().s,
     v = s ?? 7,
@@ -280,7 +290,7 @@ function drawSleep() {
     y = 140 - 115 * Math.sin(a);
   put(
     '#sleep',
-    `<svg viewBox="0 0 300 236"><path d="M35 140A115 115 0 0 1 265 140" fill="none" stroke="var(--slt)" stroke-width="12" stroke-linecap="round"/>${s ? `<path d="M35 140A115 115 0 0 1 ${x} ${y}" fill="none" stroke="var(--sl)" stroke-width="12" stroke-linecap="round"/>` : ''}<text x="150" y="116" text-anchor="middle" fill="var(--ink)" style="font:600 42px var(--disp)">${s ?? '?'}</text><text x="150" y="138" text-anchor="middle" fill="var(--soft)" font-size="14">${s ? 'hours last night' : 'hours, not logged yet'}</text><g id="moon" data-k="moon" tabindex="0" role="slider" aria-label="Hours slept" aria-valuemin="3" aria-valuemax="12" aria-valuenow="${v}" transform="translate(${x} ${y})"><circle r="17" fill="#fbeec4"/><circle cx="-5" cy="-4" r="4" fill="#e6d49c"/><circle cx="6" cy="5" r="3" fill="#e6d49c"/></g>${[
+    `<svg viewBox="0 0 300 236"><defs><linearGradient id="dawn" gradientUnits="userSpaceOnUse" x1="35" x2="265"><stop stop-color="#7d6bff"/><stop offset=".55" stop-color="#ffc9a3"/><stop offset="1" stop-color="#ffe9b0"/></linearGradient></defs>${NIGHT}<path d="M35 140A115 115 0 0 1 265 140" fill="none" stroke="var(--slt)" stroke-width="12" stroke-linecap="round"/>${s ? `<path d="M35 140A115 115 0 0 1 ${x} ${y}" fill="none" stroke="url(#dawn)" stroke-width="12" stroke-linecap="round"/>` : ''}<text x="150" y="116" text-anchor="middle" fill="var(--ink)" style="font:600 44px var(--disp)">${s ? `${Math.floor(s)}<tspan font-size="20">h</tspan>${s % 1 ? ` 30<tspan font-size="20">m</tspan>` : ''}` : '?'}</text><text x="150" y="138" text-anchor="middle" fill="var(--soft)" font-size="14">${s ? 'last night' : 'Not logged yet'}</text><g id="moon" data-k="moon" tabindex="0" role="slider" aria-label="Hours slept" aria-valuemin="3" aria-valuemax="12" aria-valuenow="${v}" transform="translate(${x} ${y})"><circle r="25" fill="#fff" opacity=".16"/><circle r="17" fill="#fbeec4"/><circle cx="-5" cy="-4" r="4" fill="#e6d49c"/><circle cx="6" cy="5" r="3" fill="#e6d49c"/></g>${[
       6, 5, 4, 3, 2, 1, 0,
     ]
       .map((b, i) => {

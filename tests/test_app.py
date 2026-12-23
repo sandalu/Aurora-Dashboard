@@ -852,3 +852,23 @@ def test_month_story_moves_by_itself_and_can_pause(page):
 def test_month_story_button_waits_for_something_to_tell(page):
     page.click("nav >> text=Overview")
     assert not page.is_visible("#splay")
+
+
+def test_breathe_for_a_minute_counts_and_can_fill_a_habit(page):
+    page.evaluate("S.habits.push({id: S.hid++, i: 9, n: 'Breathe', sub: '1 minute', c: '#7fd8c4', a: 'breathe'}); all()")
+    page.click("#brgo")
+    assert page.inner_text("#brword") == "Breathe in"
+    page.evaluate("br.at -= 5000")
+    page.wait_for_selector("#brword >> text=Breathe out")
+    # stopping early does not count
+    page.click("#brgo")
+    assert page.evaluate("L().br || 0") == 0
+    page.click("#brgo")
+    page.evaluate("br.at -= 60000")
+    page.wait_for_selector("#brn >> text=1 minute today")
+    assert page.evaluate("done(S.habits.at(-1))") is True
+
+
+def test_sleep_shows_hours_and_minutes(page):
+    page.evaluate("setSleep(5.5)")
+    assert "5h 30m" in page.text_content("#sleep")

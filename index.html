@@ -80,6 +80,29 @@
               <input type="text" aria-label="Add a to do" placeholder="Add a to do" />
             </form>
           </section>
+          <section data-card="mood" class="c" style="--s: 4">
+            <header><h2>Check in</h2></header>
+            <span id="ml">Mood</span>
+            <div class="pills" role="radiogroup" aria-labelledby="ml" id="mood"></div>
+            <span id="el">Energy</span>
+            <div class="pills" role="radiogroup" aria-labelledby="el" id="energy"></div>
+            <p class="soft sm" id="moodnote"></p>
+          </section>
+          <section data-card="focus" class="c" style="--s: 4">
+            <header>
+              <h2>Focus tower</h2>
+              <span class="soft sm">One floor per minute</span>
+            </header>
+            <div class="tower">
+              <svg id="tw" viewBox="0 0 104 228" aria-hidden="true"></svg>
+              <div>
+                <div class="big1 num" id="ftime"></div>
+                <p class="sm" id="fnote" style="margin: 8px 0 14px"></p>
+                <button class="btn main" id="fgo" style="width: 100%"></button
+                ><button class="btn" id="freset" style="width: 100%; margin-top: 8px">Reset</button>
+              </div>
+            </div>
+          </section>
           <section data-card="water" class="c water" style="--s: 4" id="water">
             <header>
               <h2>Water</h2>
@@ -88,7 +111,7 @@
               >
             </header>
             <div class="wtop">
-              <svg viewBox="0 0 220 230" aria-hidden="true">
+              <svg viewBox="28 8 166 218" aria-hidden="true">
                 <defs>
                   <clipPath id="gc">
                     <path d="M52 62 L66 212 Q67 220 76 220 H134 Q143 220 144 212 L158 62Z" />
@@ -132,6 +155,13 @@
                   stroke-width="3"
                 />
                 <path
+                  d="M133 92h14M136 122h8M131 152h12M133 182h7"
+                  stroke="#c9ecf7"
+                  stroke-opacity=".75"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                />
+                <path
                   d="M66 78 L76 196"
                   stroke="#fff"
                   stroke-opacity=".35"
@@ -165,35 +195,24 @@
             <div class="chips" id="wlog"></div>
             <p class="soft sm" id="wleft" style="margin-top: 9px"></p>
           </section>
+          <section data-card="breathe" class="c" style="--s: 4" id="breathe">
+            <header>
+              <h2>Breathe for a minute</h2>
+              <span class="soft sm" id="brn"></span>
+            </header>
+            <button id="brgo">
+              <svg viewBox="0 0 200 200" aria-hidden="true"><g id="flower"></g></svg
+              ><b id="brword" aria-live="polite"></b>
+            </button>
+            <div id="brdots" aria-hidden="true"></div>
+            <p class="soft sm" id="brnote"></p>
+          </section>
           <section data-card="sleep" class="c sleep" style="--s: 4">
             <header>
               <h2>Sleep</h2>
               <span class="soft sm">Drag the moon</span>
             </header>
             <div id="sleep"></div>
-          </section>
-          <section data-card="mood" class="c" style="--s: 4">
-            <header><h2>Check in</h2></header>
-            <span id="ml">Mood</span>
-            <div class="pills" role="radiogroup" aria-labelledby="ml" id="mood"></div>
-            <span id="el">Energy</span>
-            <div class="pills" role="radiogroup" aria-labelledby="el" id="energy"></div>
-            <p class="soft sm" id="moodnote"></p>
-          </section>
-          <section data-card="focus" class="c" style="--s: 4">
-            <header>
-              <h2>Focus tower</h2>
-              <span class="soft sm">One floor per minute</span>
-            </header>
-            <div class="tower">
-              <svg id="tw" viewBox="0 0 104 228" aria-hidden="true"></svg>
-              <div>
-                <div class="big1 num" id="ftime"></div>
-                <p class="sm" id="fnote" style="margin: 8px 0 14px"></p>
-                <button class="btn main" id="fgo" style="width: 100%"></button
-                ><button class="btn" id="freset" style="width: 100%; margin-top: 8px">Reset</button>
-              </div>
-            </div>
           </section>
           <section data-card="gym" class="c" style="--s: 4">
             <header>
@@ -238,7 +257,7 @@
             ></textarea>
             <div id="lines"></div>
           </section>
-          <section data-card="since" class="c" style="--s: 12">
+          <section data-card="since" class="c" style="--s: 8">
             <header>
               <h2>Days since</h2>
               <button class="lnk" id="sinceadd">Add</button>
@@ -694,6 +713,7 @@
     <script src="js/08-focus.js"></script>
     <script src="js/08b-since.js"></script>
     <script src="js/08c-medals.js"></script>
+    <script src="js/08d-breathe.js"></script>
     <script src="js/09-weather.js"></script>
     <script src="js/10-week.js"></script>
     <script src="js/11-goals-and-grades.js"></script>
