@@ -6,6 +6,9 @@ function settings() {
     [
       { k: 'name', l: 'Your name', v: S.name, a: 'required maxlength="24"' },
       { k: 'city', l: 'City for the weather', v: S.city?.n || '', a: 'maxlength="40"' },
+      {
+        html: '<p class="soft sm" style="margin-bottom:12px">Everything stays in your browser. <a href="https://sandalu.github.io/Aurora-Dashboard/privacy.html" target="_blank" rel="noopener" style="color:var(--teal)">Privacy policy</a></p>',
+      },
       { html: themePicker() },
       {
         pair: [

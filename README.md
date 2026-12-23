@@ -88,7 +88,7 @@ pytest
 
 ## Privacy
 
-Everything you type is saved only in your own browser. The app contacts Open-Meteo for the weather, and only after you enter a city.
+Everything you type is saved only in your own browser. The app contacts Open-Meteo for the weather, and only after you enter a city. Read the full [privacy policy](https://sandalu.github.io/Aurora-Dashboard/privacy.html).
 
 ## Next steps
 
