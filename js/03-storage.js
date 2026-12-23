@@ -81,6 +81,7 @@ const fresh = () => ({
   spend: [], // expenses
   income: [], // money that is not pay from shifts
   bills: [],
+  since: [], // things to stop: the day of the last time, and the best count
   paid: {}, // what arrived for a pay day, by job and day
   jobs: [{ id: 1, n: 'My job', a: 0, b: '', sun: '', from: 24, brk: 0, next: '', every: 14 }],
 });

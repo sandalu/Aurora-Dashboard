@@ -3253,3 +3253,29 @@ body[data-tone='dark']:not([data-theme='aurora']) {
     padding-bottom: 150px !important;
   }
 }
+
+/* ===== days since ===== */
+#since {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+}
+.sn {
+  display: grid;
+  grid-template-columns: 116px 1fr;
+  gap: 18px;
+  align-items: center;
+  background: var(--raise);
+  border-radius: 22px;
+  padding: 16px;
+}
+.sn .ring svg {
+  width: 116px;
+}
+.sn .ring b {
+  font-size: 34px;
+}
+.sn .row {
+  margin-top: 10px;
+  gap: 8px;
+}

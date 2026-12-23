@@ -754,3 +754,18 @@ def test_search_finds_things_and_opens_them(page):
     page.click("#dump")
     page.keyboard.press("/")
     assert not page.is_visible("#quick")
+
+
+def test_days_since_keeps_the_best_count_after_a_slip(page):
+    page.click("#sinceadd")
+    page.fill("#db [name=t]", "Fast food")
+    page.fill("#db [name=d]", "2027-02-26")
+    page.click("#da .main")
+    assert "12" in page.inner_text("#since .ring")
+    page.click("#since [data-slip]")
+    assert page.evaluate("[sinceDays(S.since[0]), sinceBest(S.since[0])]") == [0, 12]
+    page.click("#toast button")
+    assert page.evaluate("[sinceDays(S.since[0]), S.since[0].slips]") == [12, 0]
+    page.click("#since [data-slip]")
+    page.reload()
+    assert "Your best is 12 days" in page.inner_text("#since")
